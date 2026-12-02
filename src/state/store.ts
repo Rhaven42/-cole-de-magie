@@ -48,6 +48,7 @@ import {
 } from '../engine';
 import type { CourseId } from '../data/courses';
 import type { GemItemId } from '../data/gemShop';
+import type { CareerId } from '../data/progression';
 import type { TalentId } from '../data/talents';
 import type { HouseId } from '../data/houses';
 import { clearSave, loadDecor, loadSave, loadTuning, writeDecor, writeSave } from './persistence';
@@ -136,6 +137,8 @@ interface Store {
   upgradeSpeed(id: string): boolean;
   claimAd(): boolean;
   claimGoal(): boolean;
+  /** Diplômé·es qui quittent l'école dans leur tenue de métier (visuel). */
+  parade: { key: number; career: CareerId; variant: number; born: number }[];
   /** Cérémonie de fin de saison de la Coupe à afficher. */
   cupCeremony: { house: HouseId; coins: number; points: Record<HouseId, number> } | null;
   setCupCeremony(c: Store['cupCeremony']): void;
@@ -266,6 +269,12 @@ export const useGame = create<Store>((set, get) => {
         // Passage d'année : plus d'annonce (trop fréquent).
         continue;
       } else if (e.type === 'graduated') {
+        set((s) => ({
+          parade: [
+            ...s.parade.filter((p) => now - p.born < 60_000).slice(-5),
+            { key: keySeq++, career: e.career, variant: e.variant ?? 0, born: now },
+          ],
+        }));
         if (throttled('graduated', now)) continue;
         toasts.push({
           key: keySeq++,
@@ -500,6 +509,7 @@ export const useGame = create<Store>((set, get) => {
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
     claimAd: () => purchased(claimAd(get().game)),
     claimGoal: () => purchased(claimGoal(get().game)),
+    parade: [],
     cupCeremony: null,
     setCupCeremony: (c) => set({ cupCeremony: c }),
     learnTalent: (id) => purchased(learnTalent(get().game, id)),

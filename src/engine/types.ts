@@ -119,6 +119,8 @@ export interface Alumnus {
   house: HouseId | null;
   career: CareerId;
   at: number;
+  /** Silhouette (0 / 1) : même variante que l'élève, pour sa tenue de métier. */
+  variant?: number;
 }
 
 export interface Meta {
@@ -216,6 +218,8 @@ export type GameEvent =
       grade: string;
       coins: number;
       relic: string | null;
+      /** Variante de silhouette (tenue de métier). */
+      variant?: number;
     }
   | { type: 'event'; id: EventId; stationId?: string; value?: number }
   | { type: 'relic'; id: string };

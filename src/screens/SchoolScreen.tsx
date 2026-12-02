@@ -60,6 +60,7 @@ import { Ghosts } from '../ui/Ghosts';
 import { AnnexLabels, annexHit } from '../ui/AnnexViews';
 import { CupBanner } from '../ui/CupViews';
 import { CourtyardLife } from '../ui/CourtyardLife';
+import { GraduateParade } from '../ui/GraduateParade';
 import { ANNEXES } from '../data/annexes';
 import { SurpriseBubble, surprisePoint } from '../ui/SurpriseBubble';
 import { GoalBanner } from '../ui/GoalBanner';
@@ -624,6 +625,7 @@ export function SchoolScreen() {
             <AnnexLabels game={game} />
             <CupBanner game={game} />
             <CourtyardLife game={game} />
+            <GraduateParade />
             <EditorMarker />
             <SortingHat game={game} />
             <EventMarkers game={game} />

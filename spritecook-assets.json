@@ -632,6 +632,13 @@
         "wingObservatoire",
         "wingSerre"
       ]
+    },
+    {
+      "asset_id": "bc84f3f4-5b48-4f64-8574-7a7453725745",
+      "label": "tenues de métier des diplômé·es (version raw) ; -0 garçon, -1 fille",
+      "slices": [
+        "career-<métier>-<0|1>"
+      ]
     }
   ],
   "notes": "Planches découpées localement dans src/assets/sprites/. Les variantes *-unsorted.png sont des versions désaturées (élèves pas encore répartis). Les sprites teacherDeskM* sont des miroirs (bureau tourné vers les élèves). Ancienne planche tier-3 dorée (54244606…) remplacée. Index régénéré par `npm run assets`.",

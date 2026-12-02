@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SPRITES } from '../assets';
+import { careerSprite } from '../ui/GraduateParade';
 import { RELIC_SETS, RELICS } from '../data/collection';
 import { ENVIRONMENTS, PRESTIGE } from '../data/environments';
 import { EVENTS } from '../data/events';
@@ -201,6 +203,13 @@ function Alumni() {
       <View style={styles.card}>
         {CAREER_IDS.map((id) => (
           <View key={id} style={styles.rowLine}>
+            {careerSprite(id) ? (
+              <Image
+                source={SPRITES[careerSprite(id)!].src}
+                style={{ width: 22, height: 36 }}
+                resizeMode="contain"
+              />
+            ) : null}
             <Text style={{ fontSize: 20 }}>{CAREERS[id].icon}</Text>
             <Text style={[styles.rowLabel, { flex: 1, width: undefined }]}>
               {t(`career.${id}`)}
@@ -213,6 +222,13 @@ function Alumni() {
       {game.alumni.length === 0 ? <Text style={styles.sub}>{t('alumni.none')}</Text> : null}
       {game.alumni.map((a, i) => (
         <View key={i} style={[styles.card, styles.rowLine]}>
+          {careerSprite(a.career, a.variant) ? (
+            <Image
+              source={SPRITES[careerSprite(a.career, a.variant)!].src}
+              style={{ width: 24, height: 40 }}
+              resizeMode="contain"
+            />
+          ) : null}
           {a.house ? <Crest house={a.house} size={28} /> : null}
           <Text style={[styles.rowLabel, { flex: 1, width: undefined }]}>{a.name}</Text>
           <Text style={styles.sub}>

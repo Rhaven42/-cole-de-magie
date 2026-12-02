@@ -65,7 +65,7 @@ export function graduate(state: GameState, s: Student, events: GameEvent[]): voi
   state.totals.graduated++;
   state.meta.lifetimeGraduates++;
   state.careers[career] = (state.careers[career] ?? 0) + 1;
-  state.alumni.unshift({ name: s.name, house: s.house, career, at: state.time });
+  state.alumni.unshift({ name: s.name, house: s.house, career, at: state.time, variant: s.id % 2 });
   state.alumni = state.alumni.slice(0, 20);
   const relic = random(state) < GRADUATION.relicChance ? grantRelic(state, events) : null;
   events.push({
@@ -76,6 +76,7 @@ export function graduate(state: GameState, s: Student, events: GameEvent[]): voi
     grade: grade.id,
     coins,
     relic,
+    variant: s.id % 2,
   });
   delete state.students[s.id];
 }
