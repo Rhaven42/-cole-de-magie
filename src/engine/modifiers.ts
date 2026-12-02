@@ -1,7 +1,7 @@
 import { PROF_UPGRADE } from '../data/professors';
 import type { CourseId } from '../data/courses';
 import { propDef } from '../data/roomProps';
-import { ENROLLMENT, YEARS } from '../data/progression';
+import { ENROLLMENT, RULES, YEARS } from '../data/progression';
 import { COURSES } from '../data/courses';
 import { ECONOMY, NEEDS, POPULATION } from '../data/economy';
 import { applyTime, comfortReduction } from '../data/formulas';
@@ -110,6 +110,22 @@ export function receptionPatience(state: GameState): number {
     (POPULATION.receptionPatience + trackSum(state.stations.reception, 'patience')) *
     (1 + talent(state, 'accueil'))
   );
+}
+
+/** Patience (s) dans la file d'un lieu, ou null si on n'y perd pas patience. */
+export function queuePatience(state: GameState, st: Station): number | null {
+  if (st.kind === 'reception') return receptionPatience(state);
+  if (st.kind === 'course') return RULES.coursePatience;
+  if (st.kind === 'sorting') return POPULATION.sortingPatience + trackSum(st, 'patience');
+  return null;
+}
+
+/** Humeur affichée au-dessus d'un élève qui attend (selon la part de patience écoulée). */
+export function waitMood(ratio: number): string | null {
+  if (ratio >= 0.85) return '😡';
+  if (ratio >= 0.65) return '😠';
+  if (ratio >= 0.45) return '😒';
+  return null;
 }
 
 /** Gain d'Éclats pour un cours validé. */

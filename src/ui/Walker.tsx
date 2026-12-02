@@ -27,7 +27,10 @@ export function Walker({
   sit = false,
   clip = false,
   timer,
+  mood,
 }: {
+  /** Émoji d'humeur (attente trop longue). */
+  mood?: string;
   /** Minuteur (cours, guichet…) affiché au-dessus de la tête une fois installé. */
   timer?: { progress: number; icon: string };
   student: Student;
@@ -183,6 +186,11 @@ export function Walker({
         </Animated.View>
       ) : null}
       {sleeping ? <Text style={styles.zzz}>z</Text> : null}
+      {mood && arrived && !timer ? (
+        <View style={styles.mood}>
+          <Text style={styles.moodText}>{mood}</Text>
+        </View>
+      ) : null}
       {timer && arrived ? (
         <View style={styles.timer}>
           <TimerRing progress={timer.progress} icon={timer.icon} />
@@ -215,6 +223,20 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,200,40,0.9)',
   },
   timer: { position: 'absolute', top: -30, left: SIZE / 2 - 16 },
+  mood: {
+    position: 'absolute',
+    top: -26,
+    left: SIZE / 2 - 13,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderWidth: 1.5,
+    borderColor: '#C0392B',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  moodText: { fontSize: 16 },
   zzz: {
     position: 'absolute',
     top: -10,

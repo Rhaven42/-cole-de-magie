@@ -266,7 +266,8 @@ export function route(from: Anchor, to: Anchor): Pt[] {
   // on traverse le hall, puis on rejoint les couloirs par la porte du fond (Chaporacle).
   const back = PLOTS.sorting?.hostedIn === 'reception' ? doorOf('sorting') : null;
   if (back) {
-    const front = courtyard().schoolFrontY - 0.01;
+    // Devant le mur avant de l'Accueil = dans la cour.
+    const front = doorOf('reception')!.outside.y - HALF_GAP + 0.1;
     const outside = (a: Anchor) => a.room == null && a.g.y >= front;
     const inHall = (a: Anchor) => a.room != null && hostOf(a.room) === 'reception';
     const school = (a: Anchor) => !outside(a) && !inHall(a);
@@ -280,12 +281,22 @@ export function route(from: Anchor, to: Anchor): Pt[] {
   return directRoute(from, to);
 }
 
+/** En deçà de cette distance (grille), un pas dans une file se fait en ligne droite. */
+const QUEUE_STEP = 6;
+
 function directRoute(from: Anchor, to: Anchor): Pt[] {
   const near = (a: number, b: number) => Math.abs(a - b) < 0.05;
   const clean = (pts: Pt[]) =>
     pts.filter((p, i) => i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 0.01);
   const fromDoor = from.room ? doorOf(from.room) : null;
   const toDoor = to.room ? doorOf(to.room) : null;
+  // Files d'attente : on avance d'une place tout droit, et on entre par la porte toute proche.
+  const dist = (p: Pt, q: Pt) => Math.hypot(p.x - q.x, p.y - q.y);
+  if (!from.room && !to.room && dist(from.g, to.g) < QUEUE_STEP) return [to.g];
+  if (!from.room && toDoor && dist(from.g, toDoor.outside) < QUEUE_STEP)
+    return clean([toDoor.outside, toDoor.inside, to.g]);
+  if (!to.room && fromDoor && dist(to.g, fromDoor.outside) < QUEUE_STEP)
+    return clean([fromDoor.inside, fromDoor.outside, to.g]);
   // Même salle (ou lieu situé dans la même salle) : déplacement direct à l'intérieur.
   if (from.room && to.room && hostOf(from.room) === hostOf(to.room)) return [to.g];
   if (!to.room && fromDoor?.axis === 'y' && near(to.g.x, fromDoor.outside.x))

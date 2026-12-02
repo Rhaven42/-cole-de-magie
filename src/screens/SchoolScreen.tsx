@@ -20,6 +20,8 @@ import { ENVIRONMENTS } from '../data/environments';
 import { EVENTS } from '../data/events';
 import { DORM_PURCHASE } from '../data/stations';
 import {
+  queuePatience,
+  waitMood,
   annexLevel,
   annexUnlocked,
   courseCost,
@@ -97,6 +99,8 @@ interface Placed {
   sit?: boolean;
   /** Assis derrière la table : bas du corps caché. */
   clip?: boolean;
+  /** Mécontentement d'un élève qui attend trop (émoji au-dessus de la tête). */
+  mood?: string;
   /** Minuteur au-dessus de la tête (guichet, Chaporacle, cours, examen). */
   timer?: { progress: number; icon: string };
 }
@@ -177,14 +181,18 @@ function placeStudents(game: GameState): Placed[] {
         timer: timerFor(st, seat),
       });
     });
+    const patience = queuePatience(game, st);
     st.queue.slice(0, MAX_QUEUE_SHOWN).forEach((id, k) => {
       const q = queueSpotFor(st.id, k);
+      const s = game.students[id];
+      const waited = s?.activity.mode === 'queue' ? game.time - s.activity.since : 0;
       out.push({
         id,
         anchor: { g: { x: o.x + q.x, y: o.y + q.y }, room: def.hostedIn ? st.id : null },
         sleeping: false,
         back: false,
         prio: 1 + k,
+        mood: patience ? (waitMood(waited / patience) ?? undefined) : undefined,
       });
     });
   }
@@ -670,6 +678,7 @@ export function SchoolScreen() {
                   sit={p.sit}
                   clip={p.clip}
                   timer={p.timer}
+                  mood={p.mood}
                   from={fresh ? gate : undefined}
                 />
               );
