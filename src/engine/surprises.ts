@@ -3,6 +3,7 @@ import { SURPRISE } from '../data/surprises';
 import { incomePerMinute } from './gemShop';
 import { bump } from './goals';
 import { random } from './rng';
+import { talent } from './talents';
 import type { GameState } from './types';
 
 /** Fait apparaître / expirer les événements en classe (appelé à chaque tick). */
@@ -26,7 +27,10 @@ export function updateSurprise(state: GameState): void {
 }
 
 export function surpriseCoins(state: GameState): number {
-  return Math.max(SURPRISE.coinsMin, Math.round(incomePerMinute(state) * SURPRISE.coinsMinutes));
+  return Math.round(
+    Math.max(SURPRISE.coinsMin, incomePerMinute(state) * SURPRISE.coinsMinutes) *
+      (1 + talent(state, 'reflexes')),
+  );
 }
 
 /** Bulle touchée à temps : bonus. Renvoie les Éclats gagnés (0 s'il n'y avait rien). */

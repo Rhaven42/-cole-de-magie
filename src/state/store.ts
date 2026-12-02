@@ -10,6 +10,7 @@ import {
   upgradeSpeed,
   claimAd,
   claimGoal,
+  learnTalent,
   upgradeAnnex,
   claimProfQuest,
   type InspectionReport,
@@ -47,6 +48,7 @@ import {
 } from '../engine';
 import type { CourseId } from '../data/courses';
 import type { GemItemId } from '../data/gemShop';
+import type { TalentId } from '../data/talents';
 import type { HouseId } from '../data/houses';
 import { clearSave, loadDecor, loadSave, loadTuning, writeDecor, writeSave } from './persistence';
 import { getDecorEdits, setDecorEdits } from '../data/decorEdits';
@@ -134,6 +136,7 @@ interface Store {
   upgradeSpeed(id: string): boolean;
   claimAd(): boolean;
   claimGoal(): boolean;
+  learnTalent(id: TalentId): boolean;
   upgradeAnnex(id: string): boolean;
   /** Fiche d'annexe ouverte. */
   annexOpen: string | null;
@@ -500,6 +503,7 @@ export const useGame = create<Store>((set, get) => {
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
     claimAd: () => purchased(claimAd(get().game)),
     claimGoal: () => purchased(claimGoal(get().game)),
+    learnTalent: (id) => purchased(learnTalent(get().game, id)),
     upgradeAnnex: (id) => purchased(upgradeAnnex(get().game, id)),
     annexOpen: null,
     openAnnex: (id) => set({ annexOpen: id }),

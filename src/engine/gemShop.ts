@@ -2,6 +2,7 @@ import { ADS } from '../data/ads';
 import { GEM_BONUS, GEM_ITEMS, OFFLINE_BASE, TREE, type GemItemId } from '../data/gemShop';
 import { courseReward, serviceTime } from './modifiers';
 import { bump } from './goals';
+import { talent } from './talents';
 import type { GameState } from './types';
 
 /** Éclats gagnés par minute (estimation à partir des salles de cours). */
@@ -58,7 +59,11 @@ export function treasureCoins(state: GameState): number {
 
 /** Plafond des gains hors-ligne (s). */
 export function offlineCap(state: GameState): number {
-  return OFFLINE_BASE.seconds + OFFLINE_BASE.perLevel * gemLevel(state, 'hourglass');
+  return (
+    OFFLINE_BASE.seconds +
+    OFFLINE_BASE.perLevel * gemLevel(state, 'hourglass') +
+    talent(state, 'gardien')
+  );
 }
 
 // ── Arbre enchanté ──────────────────────────────────────────────────────────

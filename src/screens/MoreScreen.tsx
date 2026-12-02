@@ -13,6 +13,7 @@ import {
   metaCoinMult,
   nextEnvironment,
   pendingRewards,
+  talentPointsFree,
   prestigeRequirement,
   relicCount,
 } from '../engine';
@@ -23,8 +24,17 @@ import { colors, formatDuration, formatNumber, radius, space, TOUCH } from '../u
 import { useGame, useTick } from '../state/store';
 import { SettingsScreen } from './SettingsScreen';
 import { Achievements } from './Achievements';
+import { Talents } from './Talents';
 
-type Page = 'menu' | 'achievements' | 'report' | 'collection' | 'alumni' | 'prestige' | 'settings';
+type Page =
+  | 'menu'
+  | 'achievements'
+  | 'talents'
+  | 'report'
+  | 'collection'
+  | 'alumni'
+  | 'prestige'
+  | 'settings';
 
 function Back({ onPress }: { onPress: () => void }) {
   return (
@@ -278,6 +288,7 @@ export function MoreScreen() {
   const [page, setPage] = useState<Page>('menu');
   useTick();
   const pending = pendingRewards(useGame.getState().game);
+  const talentPts = talentPointsFree(useGame.getState().game);
   if (page === 'settings') {
     return (
       <View style={{ flex: 1, backgroundColor: colors.parchmentDark }}>
@@ -292,6 +303,11 @@ export function MoreScreen() {
       id: 'achievements',
       icon: '🏅',
       label: `Succès${pending ? ` (${pending} à récupérer)` : ''}`,
+    },
+    {
+      id: 'talents',
+      icon: '🎩',
+      label: `Talents du directeur${talentPts ? ` (${talentPts} point${talentPts > 1 ? 's' : ''})` : ''}`,
     },
     { id: 'report', icon: '📊', label: t('more.report') },
     { id: 'collection', icon: '🏺', label: t('more.collection') },
@@ -319,6 +335,7 @@ export function MoreScreen() {
         <>
           <Back onPress={() => setPage('menu')} />
           {page === 'achievements' && <Achievements />}
+          {page === 'talents' && <Talents />}
           {page === 'report' && <Report />}
           {page === 'collection' && <Collection />}
           {page === 'alumni' && <Alumni />}

@@ -14,6 +14,7 @@ import { PRESTIGE } from '../data/environments';
 import { GEM_BONUS } from '../data/gemShop';
 import { STAR } from '../data/surprises';
 import { wingBonus } from './annexes';
+import { talent } from './talents';
 import type { GameState, Station, Student } from './types';
 
 /** Durée de base du service d'un lieu. */
@@ -99,12 +100,16 @@ export function serviceTime(
     state && st.courseId ? 1 - PROF_UPGRADE.timePerLevel * (profLevel(state, st.courseId) - 1) : 1,
     state && st.kind === 'course' ? gemTimeMult(state) : 1,
     state && st.kind === 'course' ? Math.max(0.5, 1 - wingBonus(state, 'courseTime')) : 1,
+    state && st.kind === 'course' ? 1 - talent(state, 'pedagogue') : 1,
   ];
   return applyTime(base, mults);
 }
 
 export function receptionPatience(state: GameState): number {
-  return POPULATION.receptionPatience + trackSum(state.stations.reception, 'patience');
+  return (
+    (POPULATION.receptionPatience + trackSum(state.stations.reception, 'patience')) *
+    (1 + talent(state, 'accueil'))
+  );
 }
 
 /** Gain d'Éclats pour un cours validé. */
@@ -176,7 +181,8 @@ export function arrivalInterval(state: GameState): number {
       (1 + state.reputation * POPULATION.arrivalPerRep) /
       // Un Accueil amélioré fait venir plus d'élèves.
       (1 + ENROLLMENT.arrivalPerLevel * ((state.stations.reception?.level ?? 1) - 1)) /
-      (1 + wingBonus(state, 'arrivals')),
+      (1 + wingBonus(state, 'arrivals')) /
+      (1 + talent(state, 'recruteur')),
   );
 }
 
@@ -209,7 +215,8 @@ export function metaMult(state: GameState): number {
     (1 + relics * RELIC_BONUS.perRelic + sets * RELIC_BONUS.perSet) *
     (1 + state.meta.prestige * PRESTIGE.coinBonusPerLevel) *
     gemCoinMult(state) *
-    (1 + wingBonus(state, 'coins'))
+    (1 + wingBonus(state, 'coins')) *
+    (1 + talent(state, 'mecene'))
   );
 }
 

@@ -24,6 +24,7 @@ import { bump } from './goals';
 import { updateSurprise } from './surprises';
 import { runInspection } from './quests';
 import { payShops, wingBonus } from './annexes';
+import { talent } from './talents';
 import { STAR } from '../data/surprises';
 import type { GameEvent, GameState, Station, Student } from './types';
 
@@ -59,7 +60,7 @@ export function spawnStudent(state: GameState, events: GameEvent[]): Student {
     arrivedAt: state.time,
     activity: { mode: 'free', since: state.time },
   };
-  if (random(state) < STAR.chance) {
+  if (random(state) < STAR.chance + talent(state, 'chasseur')) {
     s.star = true;
     bump(state, 'starStudents');
     events.push({ type: 'star', studentId: id, name: s.name });

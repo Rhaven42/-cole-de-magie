@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SPRITES } from '../assets';
 import { DAILY_REWARDS } from '../data/daily';
 import { canClaimDaily, dailyCoins, dayNumber, nextDailyIndex } from '../engine';
 import { t } from '../i18n';
@@ -21,12 +22,31 @@ export function DailyModal() {
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <Text style={styles.title}>🎁 {t('daily.title')}</Text>
+          <Text style={styles.streak}>
+            Reviens chaque jour : le 7e jour, un grand coffre ! (série : {game.meta.dailyStreak} j)
+          </Text>
           <View style={styles.grid}>
             {DAILY_REWARDS.map((r, i) => {
               const done = can ? i < idx : i <= idx;
               const current = can && i === idx;
+              const big = i === DAILY_REWARDS.length - 1;
               return (
-                <View key={i} style={[styles.day, done && styles.done, current && styles.current]}>
+                <View
+                  key={i}
+                  style={[
+                    styles.day,
+                    big && styles.bigDay,
+                    done && styles.done,
+                    current && styles.current,
+                  ]}
+                >
+                  {big ? (
+                    <Image
+                      source={SPRITES.goldChest.src}
+                      style={styles.chest}
+                      resizeMode="contain"
+                    />
+                  ) : null}
                   <Text style={styles.dayLabel}>{t('daily.day', { n: i + 1 })}</Text>
                   {r.coins ? (
                     <Text style={styles.reward}>💰 {formatNumber(dailyCoins(game, r.coins))}</Text>
@@ -55,6 +75,17 @@ export function DailyModal() {
 }
 
 const styles = StyleSheet.create({
+  bigDay: {
+    width: '100%',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderColor: '#E0A526',
+    borderWidth: 3,
+  },
+  chest: { width: 48, height: 46 },
+  streak: { textAlign: 'center', fontSize: 12, color: '#6B4A2A', marginBottom: 6 },
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',

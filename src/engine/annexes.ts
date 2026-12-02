@@ -1,5 +1,6 @@
 import { ANNEXES, type AnnexDef, type WingEffect } from '../data/annexes';
 import { expCost } from '../data/formulas';
+import { talent } from './talents';
 import type { GameState } from './types';
 
 export function annexLevel(state: GameState, id: string): number {
@@ -44,7 +45,10 @@ export function shopIncomePerMin(
 
 /** Revenu total des boutiques (Éclats par seconde). */
 export function shopsIncomePerSec(state: GameState): number {
-  return ANNEXES.reduce((t, a) => t + shopIncomePerMin(state, a), 0) / 60;
+  return (
+    (ANNEXES.reduce((t, a) => t + shopIncomePerMin(state, a), 0) / 60) *
+    (1 + talent(state, 'negociant'))
+  );
 }
 
 /** Bonus cumulé des ailes pour un effet (0,1 = 10 %). */

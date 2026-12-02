@@ -12,7 +12,7 @@ export const DAILY_REWARDS: DailyReward[] = [
   { coins: 500 },
   { gems: 3 },
   { coins: 1000 },
-  { gems: 5, relic: true },
+  { coins: 3000, gems: 15, relic: true },
 ];
 
 /** Les Éclats quotidiens sont multipliés par (1 + nombre de salles × scale). */
