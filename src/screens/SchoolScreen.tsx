@@ -20,6 +20,8 @@ import { ENVIRONMENTS } from '../data/environments';
 import { EVENTS } from '../data/events';
 import { DORM_PURCHASE } from '../data/stations';
 import {
+  annexLevel,
+  annexUnlocked,
   courseCost,
   examCost,
   dormCount,
@@ -55,6 +57,8 @@ import { Walker } from '../ui/Walker';
 import { Ambient, Explosion } from '../ui/Ambient';
 import { MagicTree, treeScreenPos } from '../ui/MagicTree';
 import { Ghosts } from '../ui/Ghosts';
+import { AnnexLabels, annexHit } from '../ui/AnnexViews';
+import { ANNEXES } from '../data/annexes';
 import { SurpriseBubble, surprisePoint } from '../ui/SurpriseBubble';
 import { GoalBanner } from '../ui/GoalBanner';
 import {
@@ -202,7 +206,12 @@ function snapshot(game: GameState) {
   const nextDorm = dormCount(game);
   for (let d = nextDorm; d < DORM_PURCHASE.max; d++)
     plots.push({ id: `dorm-${d}`, available: d === nextDorm });
-  return { rooms, plots, env: game.meta.env };
+  const annexes = ANNEXES.map((a) => ({
+    id: a.id,
+    level: annexLevel(game, a.id),
+    unlocked: annexUnlocked(game, a),
+  }));
+  return { rooms, plots, env: game.meta.env, annexes };
 }
 
 function roomCenter(id: string): Pt {
@@ -396,6 +405,12 @@ export function SchoolScreen() {
         return;
       }
     }
+    // 0. Annexes (boutiques, ailes)
+    const annex = annexHit(mx, my, g);
+    if (annex) {
+      store.openAnnex(annex);
+      return;
+    }
     // 0. Arbre enchanté de la cour
     const tp = treeScreenPos();
     if (Math.abs(mx - tp.x) < 50 && my < tp.y + 8 && my > tp.y - 150) {
@@ -556,6 +571,7 @@ export function SchoolScreen() {
               rooms={stableSnap.rooms}
               plots={stableSnap.plots}
               rev={decorRev}
+              annexes={stableSnap.annexes}
             />
             {stableSnap.plots
               .filter((p) => p.available)
@@ -599,6 +615,7 @@ export function SchoolScreen() {
             <MagicTree game={game} />
             <Ghosts />
             <SurpriseBubble game={game} />
+            <AnnexLabels game={game} />
             <EditorMarker />
             <SortingHat game={game} />
             <EventMarkers game={game} />

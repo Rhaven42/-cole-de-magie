@@ -19,6 +19,7 @@ import { GemShop } from './src/ui/GemShop';
 import { TreePanel } from './src/ui/TreePanel';
 import { AdminPanel } from './src/screens/AdminPanel';
 import { InspectionModal } from './src/ui/InspectionModal';
+import { AnnexSheet } from './src/ui/AnnexViews';
 import { TabBar, type Tab } from './src/ui/TabBar';
 import { Toasts } from './src/ui/Toasts';
 import { colors } from './src/ui/theme';
@@ -57,6 +58,7 @@ function Game() {
       <GemShop />
       <AdminPanel />
       <InspectionModal />
+      <AnnexSheet />
     </View>
   );
 }

@@ -23,6 +23,7 @@ import { pick, random, randInt, weightedIndex } from './rng';
 import { bump } from './goals';
 import { updateSurprise } from './surprises';
 import { runInspection } from './quests';
+import { payShops, wingBonus } from './annexes';
 import { STAR } from '../data/surprises';
 import type { GameEvent, GameState, Station, Student } from './types';
 
@@ -309,7 +310,11 @@ function complete(
       const xpMult = (house.xpMult ?? 1) * (trait.xpMult ?? 1) * (failed ? 0.3 : 1);
       s.xp += Math.round(def.xp * xpMult);
       s.fatigue = clamp(
-        s.fatigue + def.fatigue * (house.fatigueMult ?? 1) * (trait.fatigueMult ?? 1),
+        s.fatigue +
+          def.fatigue *
+            (house.fatigueMult ?? 1) *
+            (trait.fatigueMult ?? 1) *
+            Math.max(0.3, 1 - wingBonus(state, 'fatigue')),
       );
       s.hunger = clamp(s.hunger + def.hunger, 0, 150);
       s.mood = clamp(s.mood + (trait.moodPerCourse ?? 0));
@@ -421,6 +426,7 @@ export function tick(state: GameState, dt: number = TICK_SECONDS): GameEvent[] {
   }
   for (const st of stations) fillSeats(state, st);
   updateSurprise(state);
+  payShops(state, dt);
   const report = runInspection(state);
   if (report) events.push({ type: 'inspection', report });
   // Managers : récolte automatique des coffres

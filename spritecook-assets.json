@@ -614,6 +614,24 @@
         "ghostMonk-back",
         "ghostLady-back"
       ]
+    },
+    {
+      "asset_id": "18035084-ee2c-4aca-afa4-ed8f0b75167a",
+      "label": "annexes : boutiques et ailes",
+      "slices": [
+        "shopBaguettes",
+        "shopBalais",
+        "shopBonbons",
+        "shopHiboux",
+        "shopLivres",
+        "shopRobes",
+        "shopPotions",
+        "shopFarces",
+        "wingBibliotheque",
+        "wingInfirmerie",
+        "wingObservatoire",
+        "wingSerre"
+      ]
     }
   ],
   "notes": "Planches découpées localement dans src/assets/sprites/. Les variantes *-unsorted.png sont des versions désaturées (élèves pas encore répartis). Les sprites teacherDeskM* sont des miroirs (bureau tourné vers les élèves). Ancienne planche tier-3 dorée (54244606…) remplacée. Index régénéré par `npm run assets`.",

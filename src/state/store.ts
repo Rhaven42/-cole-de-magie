@@ -10,6 +10,7 @@ import {
   upgradeSpeed,
   claimAd,
   claimGoal,
+  upgradeAnnex,
   claimProfQuest,
   type InspectionReport,
   catchSurprise,
@@ -133,6 +134,10 @@ interface Store {
   upgradeSpeed(id: string): boolean;
   claimAd(): boolean;
   claimGoal(): boolean;
+  upgradeAnnex(id: string): boolean;
+  /** Fiche d'annexe ouverte. */
+  annexOpen: string | null;
+  openAnnex(id: string | null): void;
   claimProfQuest(id: CourseId): boolean;
   /** Dernier rapport d'inspection à afficher. */
   inspection: InspectionReport | null;
@@ -495,6 +500,9 @@ export const useGame = create<Store>((set, get) => {
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
     claimAd: () => purchased(claimAd(get().game)),
     claimGoal: () => purchased(claimGoal(get().game)),
+    upgradeAnnex: (id) => purchased(upgradeAnnex(get().game, id)),
+    annexOpen: null,
+    openAnnex: (id) => set({ annexOpen: id }),
     claimProfQuest: (id) => purchased(claimProfQuest(get().game, id)),
     inspection: null,
     setInspection: (r) => set({ inspection: r }),

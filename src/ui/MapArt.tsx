@@ -19,6 +19,8 @@ import {
   ROOM_SCALE,
 } from '../data/layout';
 import { COURSE_PROPS } from '../data/roomProps';
+import { ANNEXES } from '../data/annexes';
+import { ANNEX_W, annexPoint } from './annexLayout';
 import {
   addedItems,
   AREA_ORIGINS,
@@ -1713,9 +1715,36 @@ interface Props {
   plots: { id: string; available: boolean }[];
   /** Version du décor modifié (éditeur) : redessine quand elle change. */
   rev?: number;
+  /** Annexes (boutiques, ailes) : niveau 0 = à construire. */
+  annexes?: { id: string; level: number; unlocked: boolean }[];
 }
 
-function MapArtBase({ rooms, plots, env: envIndex }: Props) {
+/** Boutiques et ailes autour de l'école (transparentes tant qu'elles ne sont pas construites). */
+function Annexes({ list }: { list: NonNullable<Props['annexes']> }) {
+  const items = list
+    .map((a) => ({ a, p: annexPoint(a.id), def: ANNEXES.find((d) => d.id === a.id) }))
+    .filter((x) => x.p && x.def && (x.a.level > 0 || x.a.unlocked))
+    .sort((u, v) => u.p!.x + u.p!.y - (v.p!.x + v.p!.y));
+  return (
+    <G>
+      {items.map(({ a, p, def }) => (
+        <G key={a.id} opacity={a.level > 0 ? 1 : 0.35}>
+          <Ellipse
+            cx={iso(p!.x, p!.y).x}
+            cy={iso(p!.x, p!.y).y - 2}
+            rx={ANNEX_W * 0.46}
+            ry={ANNEX_W * 0.2}
+            fill={a.level > 0 ? '#9C9384' : '#6E8A55'}
+            opacity={0.7}
+          />
+          <Sprite name={def!.sprite as SpriteName} p={iso(p!.x, p!.y)} width={ANNEX_W} />
+        </G>
+      ))}
+    </G>
+  );
+}
+
+function MapArtBase({ rooms, plots, env: envIndex, annexes }: Props) {
   DECOR_INDEX.clear();
   AREA_ORIGINS.clear();
   const env = ENVIRONMENTS[envIndex] ?? ENVIRONMENTS[0];
@@ -1755,6 +1784,7 @@ function MapArtBase({ rooms, plots, env: envIndex }: Props) {
       <Ground env={env} />
       {items.map((x) => x.el)}
       <Landscape env={env} front />
+      <Annexes list={annexes ?? []} />
     </Svg>
   );
 }

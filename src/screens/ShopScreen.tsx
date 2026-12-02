@@ -1,7 +1,16 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { COURSE_IDS, COURSES } from '../data/courses';
 import { MANAGERS } from '../data/managers';
-import { courseCost, dormCost, dormCount, examCost, managerCost } from '../engine';
+import { ANNEXES } from '../data/annexes';
+import {
+  annexLevel,
+  annexUnlocked,
+  courseCost,
+  dormCost,
+  dormCount,
+  examCost,
+  managerCost,
+} from '../engine';
 import { t } from '../i18n';
 import { BuyButton, Title } from '../ui/kit';
 import { colors, formatDuration, radius, space } from '../ui/theme';
@@ -60,6 +69,29 @@ export function ShopScreen() {
           onPress={() => store.buyExam()}
         />
       )}
+      <Title style={{ marginTop: space.lg }}>🏪 Boutiques et ailes</Title>
+      <Text style={styles.note}>
+        Autour de l’école : les boutiques rapportent selon le nombre d’élèves, les ailes améliorent
+        toute l’école. Touche-les aussi directement sur la carte.
+      </Text>
+      {ANNEXES.map((a) => {
+        const lvl = annexLevel(game, a.id);
+        const open = annexUnlocked(game, a);
+        return (
+          <Pressable
+            key={a.id}
+            style={[styles.owned, !open && { opacity: 0.5 }]}
+            onPress={() => store.openAnnex(a.id)}
+          >
+            <Text style={styles.ownedText}>
+              {a.icon} {a.name}
+            </Text>
+            <Text style={styles.ownedTag}>
+              {lvl > 0 ? `Niv. ${lvl}` : open ? 'À construire ›' : `🔒 ${a.unlockRooms} salles`}
+            </Text>
+          </Pressable>
+        );
+      })}
       <Title style={{ marginTop: space.lg }}>{t('shop.dorms')}</Title>
       <BuyButton
         icon="🛏️"

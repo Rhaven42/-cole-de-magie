@@ -173,6 +173,8 @@ export interface GameState {
   achievements?: Partial<Record<string, number>>;
   /** Compteurs d'actions (événements attrapés, fruits cueillis…). */
   counters?: Partial<Record<string, number>>;
+  /** Fraction d'Éclat accumulée par les boutiques. */
+  shopAcc?: number;
   /** Annexes construites (id → niveau). */
   annexes?: Partial<Record<string, number>>;
   /** Talents du directeur (id → niveau) et points déjà dépensés. */
