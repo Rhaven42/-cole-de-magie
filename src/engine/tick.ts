@@ -402,7 +402,7 @@ function handleCup(state: GameState, events: GameEvent[]): void {
     state.totals.coinsEarned += coins;
     state.gems += HOUSE_CUP.seasonGems;
     state.cup.lastWinner = winner;
-    events.push({ type: 'cupWon', house: winner, coins });
+    events.push({ type: 'cupWon', house: winner, coins, points: { ...pts } });
   }
   state.cup = {
     season: state.cup.season + 1,

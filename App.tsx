@@ -20,6 +20,7 @@ import { TreePanel } from './src/ui/TreePanel';
 import { AdminPanel } from './src/screens/AdminPanel';
 import { InspectionModal } from './src/ui/InspectionModal';
 import { AnnexSheet } from './src/ui/AnnexViews';
+import { CupCeremony } from './src/ui/CupViews';
 import { TabBar, type Tab } from './src/ui/TabBar';
 import { Toasts } from './src/ui/Toasts';
 import { colors } from './src/ui/theme';
@@ -59,6 +60,7 @@ function Game() {
       <AdminPanel />
       <InspectionModal />
       <AnnexSheet />
+      <CupCeremony />
     </View>
   );
 }

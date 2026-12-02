@@ -136,6 +136,9 @@ interface Store {
   upgradeSpeed(id: string): boolean;
   claimAd(): boolean;
   claimGoal(): boolean;
+  /** Cérémonie de fin de saison de la Coupe à afficher. */
+  cupCeremony: { house: HouseId; coins: number; points: Record<HouseId, number> } | null;
+  setCupCeremony(c: Store['cupCeremony']): void;
   learnTalent(id: TalentId): boolean;
   upgradeAnnex(id: string): boolean;
   /** Fiche d'annexe ouverte. */
@@ -258,13 +261,7 @@ export const useGame = create<Store>((set, get) => {
           born: now,
         });
       } else if (e.type === 'cupWon') {
-        toasts.push({
-          key: keySeq++,
-          kind: 'cup',
-          house: e.house,
-          title: String(e.coins),
-          born: now,
-        });
+        if (e.points) set({ cupCeremony: { house: e.house, coins: e.coins, points: e.points } });
       } else if (e.type === 'yearUp') {
         // Passage d'année : plus d'annonce (trop fréquent).
         continue;
@@ -503,6 +500,8 @@ export const useGame = create<Store>((set, get) => {
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
     claimAd: () => purchased(claimAd(get().game)),
     claimGoal: () => purchased(claimGoal(get().game)),
+    cupCeremony: null,
+    setCupCeremony: (c) => set({ cupCeremony: c }),
     learnTalent: (id) => purchased(learnTalent(get().game, id)),
     upgradeAnnex: (id) => purchased(upgradeAnnex(get().game, id)),
     annexOpen: null,

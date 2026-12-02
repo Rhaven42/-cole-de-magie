@@ -205,7 +205,7 @@ export type GameEvent =
   | { type: 'inspection'; report: import('./quests').InspectionReport }
   | { type: 'left'; studentId: number; name: string; reason?: 'wait' | 'done' }
   | { type: 'sorted'; studentId: number; name: string; house: HouseId; line: number }
-  | { type: 'cupWon'; house: HouseId; coins: number }
+  | { type: 'cupWon'; house: HouseId; coins: number; points?: Record<HouseId, number> }
   | { type: 'yearUp'; studentId: number; name: string; year: number; coins: number }
   | {
       type: 'graduated';

@@ -58,6 +58,8 @@ import { Ambient, Explosion } from '../ui/Ambient';
 import { MagicTree, treeScreenPos } from '../ui/MagicTree';
 import { Ghosts } from '../ui/Ghosts';
 import { AnnexLabels, annexHit } from '../ui/AnnexViews';
+import { CupBanner } from '../ui/CupViews';
+import { CourtyardLife } from '../ui/CourtyardLife';
 import { ANNEXES } from '../data/annexes';
 import { SurpriseBubble, surprisePoint } from '../ui/SurpriseBubble';
 import { GoalBanner } from '../ui/GoalBanner';
@@ -616,6 +618,8 @@ export function SchoolScreen() {
             <Ghosts />
             <SurpriseBubble game={game} />
             <AnnexLabels game={game} />
+            <CupBanner game={game} />
+            <CourtyardLife game={game} />
             <EditorMarker />
             <SortingHat game={game} />
             <EventMarkers game={game} />
