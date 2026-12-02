@@ -86,5 +86,5 @@ export const TALENTS: TalentDef[] = [
   },
 ];
 
-/** Points de talent : 1 par élève diplômé, 1 par palier de succès récupéré. */
-export const TALENT_POINTS = { perGraduate: 1, perAchievementTier: 1 } as const;
+/** Points de talent : 1 par élève diplômé, 1 tous les 3 paliers de succès récupérés. */
+export const TALENT_POINTS = { perGraduate: 1, achievementTiersPerPoint: 3 } as const;

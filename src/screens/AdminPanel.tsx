@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { COURSE_IDS } from '../data/courses';
 import { ADMIN_CODE, applyTuning, DEFAULTS, PARAMS, paramValue } from '../data/tuning';
-import { buyCourse, buyExam, catchUp, courseCost, examCost } from '../engine';
+import { buyCourse, buyExam, catchUp, courseCost, examCost, spawnStudent } from '../engine';
+import { HOUSE_CUP } from '../data/houses';
 import { loadTuning, writeTuning } from '../state/persistence';
 import { useGame } from '../state/store';
 import {
@@ -191,6 +192,36 @@ function Cheats({ flash }: { flash: (m: string) => void }) {
         label="🎁 Faire apparaître un bonus pub"
         onPress={act('Bonus disponible', (g) => {
           g.ad = { nextAt: g.time, kind: g.ad?.kind ?? 'coins' };
+        })}
+      />
+      <Btn
+        color="#5E3C8A"
+        label="⚡ Faire apparaître un événement en classe"
+        onPress={act('Événement en classe', (g) => {
+          g.surprise = undefined;
+          g.nextSurpriseAt = g.time;
+        })}
+      />
+      <Btn
+        color="#5E3C8A"
+        label="📋 Faire passer l’inspecteur"
+        onPress={act('Inspection en cours', (g) => {
+          g.nextInspectionAt = g.time;
+        })}
+      />
+      <Btn
+        color="#5E3C8A"
+        label="🏆 Terminer la saison de la Coupe"
+        onPress={act('Fin de saison', (g) => {
+          g.cup.seasonStart = g.time - HOUSE_CUP.seasonSeconds;
+        })}
+      />
+      <Btn
+        color="#5E3C8A"
+        label="🌟 Faire arriver un élève star"
+        onPress={act('Élève star', (g) => {
+          const s = spawnStudent(g, []);
+          s.star = true;
         })}
       />
       <Text style={styles.h}>École</Text>

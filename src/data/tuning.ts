@@ -11,6 +11,8 @@ import { HOUSE_CUP } from './houses';
 import { PROF_UPGRADE } from './professors';
 import { ENROLLMENT, GRADUATION, MEAL_BREAK, RULES } from './progression';
 import { DORM_PURCHASE } from './stations';
+import { STAR, SURPRISE } from './surprises';
+import { INSPECTION } from './quests';
 import { t } from '../i18n';
 
 /** Code d'accès à l'administration (Réglages → Administration). */
@@ -109,6 +111,13 @@ export const PARAMS: Param[] = [
   P('🌳 Arbre enchanté', 'tree.minutes', 'Fruit : minutes de gains', TREE, 'coinsMinutes', 'min'),
   P('🌳 Arbre enchanté', 'tree.min', 'Fruit : minimum', TREE, 'coinsMin', 'Éclats'),
   P('🌳 Arbre enchanté', 'tree.gems', 'Diamants avec la pub', TREE, 'adGems'),
+  P('⚡ Événements', 'sur.min', 'Événement en classe : délai mini', SURPRISE, 'everyMin', 's'),
+  P('⚡ Événements', 'sur.max', 'Événement en classe : délai maxi', SURPRISE, 'everyMax', 's'),
+  P('⚡ Événements', 'sur.lasts', 'Temps pour toucher la bulle', SURPRISE, 'lasts', 's'),
+  P('⚡ Événements', 'sur.minutes', 'Bonus : minutes de gains', SURPRISE, 'coinsMinutes', 'min'),
+  P('⚡ Événements', 'star.chance', 'Chance d’élève star (0,015 = 1,5 %)', STAR, 'chance'),
+  P('⚡ Événements', 'star.mult', 'Gains d’un élève star (×)', STAR, 'coinMult'),
+  P('⚡ Événements', 'insp.every', 'Inspection toutes les', INSPECTION, 'every', 's'),
   P('🌙 Hors-ligne', 'off.base', 'Plafond de base', OFFLINE_BASE, 'seconds', 's'),
   P('🌙 Hors-ligne', 'off.per', 'En plus par Veilleuse', OFFLINE_BASE, 'perLevel', 's'),
   P(

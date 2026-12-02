@@ -26,4 +26,4 @@ export const SURPRISES: Record<CourseId, { icon: string; text: string }> = {
 };
 
 /** Élèves stars : rares, ils rapportent bien plus. */
-export const STAR = { chance: 0.04, coinMult: 3 } as const;
+export const STAR = { chance: 0.015, coinMult: 3 } as const;

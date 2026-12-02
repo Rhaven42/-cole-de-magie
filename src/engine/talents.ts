@@ -14,7 +14,8 @@ export function talent(state: GameState, id: TalentId): number {
 export function talentPointsEarned(state: GameState): number {
   const tiers = Object.values(state.achievements ?? {}).reduce((a: number, v) => a + (v ?? 0), 0);
   return (
-    state.totals.graduated * TALENT_POINTS.perGraduate + tiers * TALENT_POINTS.perAchievementTier
+    state.totals.graduated * TALENT_POINTS.perGraduate +
+    Math.floor(tiers / TALENT_POINTS.achievementTiersPerPoint)
   );
 }
 

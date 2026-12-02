@@ -37,7 +37,7 @@ export interface Goal {
 /** Chaîne d'objectifs : guide le début de partie, puis des buts de plus en plus longs. */
 export const GOALS: Goal[] = [
   { text: 'Faire réussir 5 cours', metric: 'coursesPassed', target: 5, reward: { coins: 60 } },
-  { text: 'Avoir 2 places en Potions', metric: 'totalSeats', target: 2, reward: { coins: 80 } },
+  { text: 'Acheter une 2e place de cours', metric: 'totalSeats', target: 2, reward: { coins: 80 } },
   { text: 'Construire la salle de Botanique', metric: 'rooms', target: 2, reward: { coins: 150 } },
   { text: 'Monter une salle au niveau 3', metric: 'maxRoomLevel', target: 3, reward: { gems: 2 } },
   {
@@ -144,19 +144,19 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: '⚡',
     name: 'Réflexes de sorcier',
     metric: 'eventsCaught',
-    tiers: [10, 100, 500],
+    tiers: [15, 150, 750],
   },
   {
     id: 'stars',
     icon: '🌟',
     name: 'Chasseur de talents',
     metric: 'starStudents',
-    tiers: [1, 10, 50],
+    tiers: [3, 30, 150],
   },
   { id: 'inspect', icon: '📋', name: 'École modèle', metric: 'inspectionsTop', tiers: [1, 5, 20] },
   { id: 'quests', icon: '📜', name: 'Ami des profs', metric: 'profQuests', tiers: [3, 15, 40] },
 ];
 
 /** Diamants par palier de succès (bronze, argent, or). */
-export const ACHIEVEMENT_GEMS: [number, number, number] = [2, 5, 12];
+export const ACHIEVEMENT_GEMS: [number, number, number] = [1, 2, 4];
 export const TIER_NAMES = ['Bronze', 'Argent', 'Or'] as const;

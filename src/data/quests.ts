@@ -1,9 +1,9 @@
 /** Quêtes des profs : chaque prof demande des cours réussis dans sa salle. */
 export const PROF_QUESTS = [
-  { target: 20, gems: 2, line: 'Bon début. Continuez comme ça.' },
-  { target: 100, gems: 4, line: 'Ma salle n’a jamais été aussi animée !' },
-  { target: 500, gems: 8, line: 'Vos élèves m’impressionnent, directeur.' },
-  { target: 2000, gems: 15, line: 'Une légende. On parlera de cette salle pendant des siècles.' },
+  { target: 200, gems: 2, line: 'Bon début. Continuez comme ça.' },
+  { target: 1000, gems: 3, line: 'Ma salle n’a jamais été aussi animée !' },
+  { target: 5000, gems: 5, line: 'Vos élèves m’impressionnent, directeur.' },
+  { target: 20000, gems: 8, line: 'Une légende. On parlera de cette salle pendant des siècles.' },
 ] as const;
 
 /** Inspection : toutes les N secondes de jeu, note de A à D. */

@@ -18,7 +18,7 @@ export function Talents() {
           point{free > 1 ? 's' : ''} de talent à dépenser ({talentPointsEarned(game)} gagnés)
         </Text>
         <Text style={styles.pointsHint}>
-          +1 point par élève diplômé et par palier de succès récupéré.
+          +1 point par élève diplômé, et +1 tous les 3 paliers de succès récupérés.
         </Text>
       </View>
       {TALENTS.map((t) => {

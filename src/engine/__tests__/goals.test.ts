@@ -1,4 +1,4 @@
-import { GOALS } from '../../data/goals';
+import { ACHIEVEMENT_GEMS, GOALS } from '../../data/goals';
 import { achievementState, claimAchievement, claimGoal, currentGoal, bump } from '../goals';
 import { createGame } from '../state';
 
@@ -22,6 +22,6 @@ describe('objectifs et succès', () => {
     expect(claimAchievement(g, 'tree')).toBe(true);
     expect(claimAchievement(g, 'tree')).toBe(true);
     expect(claimAchievement(g, 'tree')).toBe(false);
-    expect(g.gems).toBe(gems + 2 + 5);
+    expect(g.gems).toBe(gems + ACHIEVEMENT_GEMS[0] + ACHIEVEMENT_GEMS[1]);
   });
 });
