@@ -85,10 +85,21 @@ describe('économie et achats', () => {
     expect(g.stations.reception.tracks.signpost).toBe(3);
   });
 
+  it('chaque nouvelle matière coûte et rapporte nettement plus que la précédente', () => {
+    for (let i = 1; i < COURSE_IDS.length; i++) {
+      const a = COURSES[COURSE_IDS[i - 1]];
+      const b = COURSES[COURSE_IDS[i]];
+      expect(b.price).toBeGreaterThan(a.price * 2.5);
+      expect(b.reward / b.duration).toBeGreaterThan((a.reward / a.duration) * 1.5);
+      // La rentabilité baisse : il faut plus longtemps pour rembourser chaque salle.
+      if (i > 1) expect(b.price / b.reward).toBeGreaterThan(a.price / a.reward);
+    }
+  });
+
   it('acheter une salle de cours et un dortoir', () => {
     const g = createGame();
     g.coins = 1e9;
-    expect(courseCost(g, 'botany')).toBe(120);
+    expect(courseCost(g, 'botany')).toBe(COURSES.botany.price);
     expect(courseCost(g, 'defense')).toBe(COURSES.defense.price);
     expect(buyCourse(g, 'botany')).toBe(true);
     expect(buyCourse(g, 'botany')).toBe(false);

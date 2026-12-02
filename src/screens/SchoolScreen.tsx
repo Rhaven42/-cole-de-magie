@@ -355,7 +355,11 @@ function BuildSign({ id, game }: { id: string; game: GameState }) {
       <Text style={[styles.signPrice, affordable && { color: '#8BE08F' }]}>
         {cost !== null ? `${formatNumber(cost)} 💰` : 'Construire'}
       </Text>
-      {isCourse ? <Text style={styles.signYear}>Année {COURSES[cid].yearMin}+</Text> : null}
+      {isCourse ? (
+        <Text style={styles.signYear}>
+          +{formatNumber(COURSES[cid].reward)} 💰 / cours · Année {COURSES[cid].yearMin}+
+        </Text>
+      ) : null}
     </View>
   );
 }
