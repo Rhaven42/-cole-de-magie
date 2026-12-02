@@ -246,6 +246,13 @@ export function gatePoint(): Pt {
   return { x: c.gateX, y: c.gateY };
 }
 
+/** Axes de couloir « x » qu'on peut remonter depuis y sans traverser de bâtiment. */
+function openX(y: number): number[] {
+  const top = Math.max(...CORRIDOR_Y);
+  const ok = CORRIDOR_X.filter((x) => y <= top || clearV(x, y, top));
+  return ok.length ? ok : CORRIDOR_X;
+}
+
 function nearest(values: number[], v: number): number {
   return values.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 }
@@ -264,6 +271,9 @@ export function route(from: Anchor, to: Anchor): Pt[] {
   if (from.room && to.room && hostOf(from.room) === hostOf(to.room)) return [to.g];
   if (!to.room && fromDoor?.axis === 'y' && near(to.g.x, fromDoor.outside.x))
     return clean([fromDoor.inside, fromDoor.outside, to.g]);
+  // Arrivée par la grande porte : on remonte l'allée tout droit jusqu'au porche.
+  if (!from.room && toDoor?.axis === 'y' && near(from.g.x, toDoor.outside.x))
+    return clean([toDoor.outside, toDoor.inside, to.g]);
 
   const pts: Pt[] = [];
   let c1: Pt;
@@ -275,7 +285,7 @@ export function route(from: Anchor, to: Anchor): Pt[] {
       pts.push(c1);
     }
   } else {
-    c1 = { x: nearest(CORRIDOR_X, from.g.x), y: from.g.y };
+    c1 = { x: nearest(openX(from.g.y), from.g.x), y: from.g.y };
     pts.push(c1);
   }
   let c2: Pt;
@@ -287,7 +297,7 @@ export function route(from: Anchor, to: Anchor): Pt[] {
     c2 = toDoor.outside;
     tail.push(toDoor.inside);
   } else {
-    c2 = { x: nearest(CORRIDOR_X, to.g.x), y: to.g.y };
+    c2 = { x: nearest(openX(to.g.y), to.g.x), y: to.g.y };
   }
   if (Math.abs(c1.x - c2.x) > 0.01 || !clearV(c1.x, c1.y, c2.y)) {
     // Ligne de couloir horizontale la plus courte… qui ne fait traverser aucune salle.
