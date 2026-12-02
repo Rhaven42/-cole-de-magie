@@ -1001,6 +1001,7 @@ function FrontLips({
   h,
   door,
   back = false,
+  narrow,
 }: {
   ox: number;
   oy: number;
@@ -1008,6 +1009,8 @@ function FrontLips({
   h: number;
   door: 'x' | 'y';
   back?: boolean;
+  /** Ouverture [gauche, droite] autour du milieu (porche de l'Accueil : juste la porte). */
+  narrow?: [number, number];
 }) {
   const c = '#8A7F72';
   const gap = door === 'y' ? 3.2 : 0.75;
@@ -1020,6 +1023,17 @@ function FrontLips({
         <Box gx={ox + w - 0.18} gy={oy + h / 2 + gap} w={0.18} d={h / 2 - gap} h={11} color={c} />
         <Box gx={ox} gy={oy + h - 0.18} w={w / 2 - g} d={0.18} h={11} color={c} />
         <Box gx={ox + w / 2 + g} gy={oy + h - 0.18} w={w / 2 - g} d={0.18} h={11} color={c} />
+      </G>
+    );
+  }
+  if (door === 'y' && narrow) {
+    const a = w / 2 - narrow[0];
+    const b = w / 2 + narrow[1];
+    return (
+      <G>
+        <Box gx={ox + w - 0.18} gy={oy} w={0.18} d={h} h={11} color={c} />
+        <Box gx={ox} gy={oy + h - 0.18} w={a} d={0.18} h={11} color={c} />
+        <Box gx={ox + b} gy={oy + h - 0.18} w={w - b} d={0.18} h={11} color={c} />
       </G>
     );
   }
@@ -1206,6 +1220,9 @@ const STAFF_ROOM: RoomSnapshot = {
   seatTiers: [],
   props: [],
 };
+
+/** Ouverture du muret derrière le porche (unités de grille, de part et d'autre du milieu). */
+const PORCH_GAP: [number, number] = [1.0, 0.8];
 
 /** Porche d'entrée à colonnes et fronton, sur la face avant gauche (porte « y »). */
 function Porch({ ox, oy, w, h }: { ox: number; oy: number; w: number; h: number }) {
@@ -1702,7 +1719,14 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
       {r.courseId === 'potions' ? (
         <DimRoom ox={o.x} oy={o.y} w={RW} h={RH} seats={r.seats} />
       ) : null}
-      <FrontLips ox={o.x} oy={o.y} w={RW} h={RH} door={doorSide === 'back' ? 'x' : doorSide} />
+      <FrontLips
+        ox={o.x}
+        oy={o.y}
+        w={RW}
+        h={RH}
+        door={doorSide === 'back' ? 'x' : doorSide}
+        narrow={r.kind === 'reception' ? PORCH_GAP : undefined}
+      />
       {r.kind === 'reception' ? <Porch ox={o.x} oy={o.y} w={RW} h={RH} /> : null}
     </G>
   );
