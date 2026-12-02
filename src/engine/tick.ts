@@ -430,16 +430,7 @@ export function tick(state: GameState, dt: number = TICK_SECONDS): GameEvent[] {
   payShops(state, dt);
   const report = runInspection(state);
   if (report) events.push({ type: 'inspection', report });
-  // Managers : récolte automatique des coffres
-  for (const id of Object.keys(state.managers)) {
-    const st = state.stations[id];
-    if (st && st.pending >= 1) {
-      const n = Math.floor(st.pending);
-      st.pending -= n;
-      state.coins += n;
-      state.totals.coinsEarned += n;
-    }
-  }
+  // Pas de récolte automatique : le joueur touche la bulle de pièces au-dessus de la salle.
   handleDonations(state, dt);
   handleEvents(state, events);
   handleCup(state, events);

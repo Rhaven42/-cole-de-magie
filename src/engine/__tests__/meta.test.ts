@@ -41,7 +41,7 @@ describe('coffres et récolte', () => {
     expect(collectAll(g)).toBe(10);
   });
 
-  it('un manager récolte automatiquement et accélère la salle', () => {
+  it('un manager accélère la salle mais ne récolte plus à la place du joueur', () => {
     const g = quietGame();
     const id = 'course-potions';
     g.coins = 0;
@@ -53,8 +53,8 @@ describe('coffres et récolte', () => {
     g.stations[id].pending = 40;
     const coins = g.coins;
     tick(g);
-    expect(g.stations[id].pending).toBe(0);
-    expect(g.coins).toBe(coins + 40);
+    expect(g.stations[id].pending).toBeGreaterThanOrEqual(40);
+    expect(g.coins).toBe(coins);
   });
 });
 

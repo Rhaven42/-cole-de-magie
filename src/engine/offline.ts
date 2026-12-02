@@ -1,5 +1,6 @@
 import { offlineCap } from './gemShop';
 import { tick } from './tick';
+import { collectAll } from './meta';
 import type { GameState } from './types';
 
 /** Durée max de base du rattrapage hors-ligne (s) ; voir `offlineCap`. */
@@ -47,6 +48,9 @@ export function catchUp(state: GameState, seconds: number): OfflineSummary {
       else if (e.type === 'star') stars++;
     }
     remaining -= dt;
+    // Absent·e : les gains ne sont pas perdus quand les coffres sont pleins,
+    // ils sont versés au retour (fenêtre « Pendant votre absence »).
+    collectAll(state);
   }
   return {
     seconds,

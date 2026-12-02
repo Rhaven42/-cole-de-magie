@@ -1,6 +1,6 @@
 import type { CourseId } from './courses';
 
-/** Managers : récoltent automatiquement les Éclats d'une salle et l'accélèrent un peu. */
+/** Managers : accélèrent un peu la salle (la récolte se fait en touchant la bulle de pièces). */
 export interface ManagerDef {
   course: CourseId;
   /** Nom original. */

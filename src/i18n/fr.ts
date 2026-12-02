@@ -196,7 +196,7 @@ export const fr = {
   'room.storage': 'Coffre',
   'room.manager': 'Engager un manager',
   'room.managerHired': 'Manager : {name}',
-  'room.managerSub': 'Récolte automatique (même absent·e), −5 % de durée',
+  'room.managerSub': 'Cours 5 % plus rapides',
   'room.rearrange': 'Réaménager les places',
   'room.rearrangeHint': 'Touchez une place, puis l’endroit où la poser (dans la salle).',
   'room.rearrangeDone': 'Terminé',

@@ -5,7 +5,7 @@ import { isMealBreak } from '../data/progression';
 import { HALL_ROWS, HALL_X0, PLOT, PLOTS } from '../data/layout';
 import { HOUSE_IDS } from '../data/houses';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated as RNAnimated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SPRITES } from '../assets';
 import {
   GestureDetector,
@@ -78,6 +78,8 @@ import { Professor } from '../ui/Professor';
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 1.8;
 const MAX_QUEUE_SHOWN = 16;
+/** Diamètre de la bulle de récolte au-dessus des salles. */
+const COFFER = 40;
 /** Nombre max d'élèves dessinés (la simulation, elle, gère tout le monde). */
 const MAX_AGENTS = 60;
 
@@ -248,12 +250,10 @@ function roomCenter(id: string): Pt {
   return iso(o.x + w / 2, o.y + h / 2);
 }
 
-/** Position du coffre (écran carte) : coin avant de la salle. */
+/** Position de la bulle de récolte (écran carte) : au-dessus du milieu de la salle. */
 function cofferPos(id: string): Pt {
-  const def = PLOTS[id];
-  const o = roomOrigin(def);
-  const p = iso(o.x + PLOT.size - 1.2, o.y + PLOT.size * 0.42);
-  return { x: p.x, y: p.y - 22 };
+  const c = roomCenter(id);
+  return { x: c.x, y: c.y - 6 };
 }
 
 function RoomLabel({ st, managed, meal }: { st: Station; managed: boolean; meal: boolean }) {
@@ -279,16 +279,51 @@ function RoomLabel({ st, managed, meal }: { st: Station; managed: boolean; meal:
   );
 }
 
+/** Bulle de pièces qui saute au-dessus de la salle : la toucher récolte le coffre. */
 function Coffer({ st }: { st: Station }) {
   const p = cofferPos(st.id);
   const full = st.pending >= storageCap(st);
+  const [bounce] = useState(() => new RNAnimated.Value(0));
+  const [pop] = useState(() => new RNAnimated.Value(0));
+  useEffect(() => {
+    RNAnimated.spring(pop, {
+      toValue: 1,
+      friction: 4,
+      tension: 120,
+      useNativeDriver: true,
+    }).start();
+    const loop = RNAnimated.loop(
+      RNAnimated.sequence([
+        RNAnimated.timing(bounce, { toValue: 1, duration: 450, useNativeDriver: true }),
+        RNAnimated.timing(bounce, { toValue: 0, duration: 450, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [bounce, pop]);
   return (
-    <View
+    <RNAnimated.View
       pointerEvents="none"
-      style={[styles.coffer, full && styles.cofferFull, { left: p.x - 32, top: p.y - 16 }]}
+      style={[
+        styles.coffer,
+        {
+          left: p.x - COFFER / 2,
+          top: p.y - COFFER,
+          transform: [
+            { translateY: bounce.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
+            { scale: pop },
+          ],
+        },
+      ]}
     >
-      <Text style={styles.cofferText}>💰 {formatNumber(st.pending)}</Text>
-    </View>
+      <View style={[styles.cofferBubble, full && styles.cofferFull]}>
+        <Text style={styles.cofferIcon}>💰</Text>
+      </View>
+      <View style={styles.cofferTail} />
+      <View style={[styles.cofferPill, full && styles.cofferPillFull]}>
+        <Text style={styles.cofferText}>{full ? 'PLEIN' : formatNumber(st.pending)}</Text>
+      </View>
+    </RNAnimated.View>
   );
 }
 
@@ -448,7 +483,7 @@ export function SchoolScreen() {
     for (const st of Object.values(g.stations)) {
       if (st.kind !== 'course' || st.pending < 1) continue;
       const p = cofferPos(st.id);
-      if (Math.abs(mx - p.x) < 36 && Math.abs(my - p.y) < 20) {
+      if (Math.abs(mx - p.x) < COFFER * 0.8 && my > p.y - COFFER - 12 && my < p.y + 16) {
         store.collect(st.id);
         return;
       }
@@ -660,7 +695,7 @@ export function SchoolScreen() {
             ))}
             {game.stationOrder.map((id) => {
               const st = game.stations[id];
-              return st.kind === 'course' && st.pending >= 1 && !game.managers[id] ? (
+              return st.kind === 'course' && st.pending >= 1 ? (
                 <Coffer key={`c-${id}`} st={st} />
               ) : null;
             })}
@@ -749,19 +784,48 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.white,
   },
-  coffer: {
-    position: 'absolute',
-    width: 64,
-    height: 30,
-    borderRadius: 15,
+  coffer: { position: 'absolute', width: COFFER, alignItems: 'center' },
+  cofferBubble: {
+    width: COFFER,
+    height: COFFER,
+    borderRadius: COFFER / 2,
     backgroundColor: '#FFF3C4',
-    borderWidth: 2,
-    borderColor: colors.goldDark,
+    borderWidth: 3,
+    borderColor: '#E3A92B',
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
   },
+  cofferTail: {
+    width: 0,
+    height: 0,
+    marginTop: -2,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderTopWidth: 7,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderTopColor: '#E3A92B',
+  },
+  cofferIcon: { fontSize: 22 },
   cofferFull: { backgroundColor: '#FFD86B', borderColor: '#C0392B' },
-  cofferText: { fontWeight: '900', fontSize: 12, color: colors.ink },
+  cofferPill: {
+    position: 'absolute',
+    bottom: -4,
+    minWidth: 40,
+    paddingHorizontal: 5,
+    borderRadius: 8,
+    backgroundColor: 'rgba(43,26,14,0.9)',
+    borderWidth: 1,
+    borderColor: '#FFD86B',
+    alignItems: 'center',
+  },
+  cofferPillFull: { backgroundColor: '#C0392B' },
+  cofferText: { fontWeight: '900', fontSize: 10, color: '#FFF3C4' },
   sign: {
     position: 'absolute',
     width: 130,
