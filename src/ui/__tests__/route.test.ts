@@ -79,6 +79,25 @@ describe('déplacements par les couloirs', () => {
   });
 });
 
+describe('la cour ne communique avec l’école que par l’Accueil', () => {
+  const { doorOf } = jest.requireActual('../iso');
+  const has = (pts: { x: number; y: number }[], p: { x: number; y: number }) =>
+    pts.some((q) => Math.abs(q.x - p.x) < 0.01 && Math.abs(q.y - p.y) < 0.01);
+  it('de la grille à une salle de cours, et retour : porche puis porte du fond', () => {
+    const front = doorOf('reception');
+    const back = doorOf('sorting');
+    const o = stationOrigin('course-potions')!;
+    const cls = { g: { x: o.x + 4, y: o.y + 4 }, room: 'course-potions' };
+    const gate = { g: gatePoint(), room: null };
+    for (const pts of [route(gate, cls), route(cls, gate)]) {
+      expect(has(pts, front.outside)).toBe(true);
+      expect(has(pts, front.inside)).toBe(true);
+      expect(has(pts, back.inside)).toBe(true);
+      expect(has(pts, back.outside)).toBe(true);
+    }
+  });
+});
+
 describe('aucun trajet ne traverse un mur', () => {
   const { PLOTS } = jest.requireActual('../../data/layout');
   const { roomSize, queueSpotFor, hostOf } = jest.requireActual('../iso');

@@ -262,6 +262,25 @@ function nearest(values: number[], v: number): number {
  * et en suivant les couloirs (déplacements en « L » sur le réseau de couloirs).
  */
 export function route(from: Anchor, to: Anchor): Pt[] {
+  // L'Accueil est le seul passage entre la cour et l'école : on entre par le porche,
+  // on traverse le hall, puis on rejoint les couloirs par la porte du fond (Chaporacle).
+  const back = PLOTS.sorting?.hostedIn === 'reception' ? doorOf('sorting') : null;
+  if (back) {
+    const front = courtyard().schoolFrontY - 0.01;
+    const outside = (a: Anchor) => a.room == null && a.g.y >= front;
+    const inHall = (a: Anchor) => a.room != null && hostOf(a.room) === 'reception';
+    const school = (a: Anchor) => !outside(a) && !inHall(a);
+    const hall: Anchor = { g: back.inside, room: 'reception' };
+    const door: Anchor = { g: back.inside, room: 'sorting' };
+    if ((outside(from) || inHall(from)) && school(to))
+      return [...directRoute(from, hall), ...directRoute(door, to)];
+    if (school(from) && (outside(to) || inHall(to)))
+      return [...directRoute(from, door), ...directRoute(hall, to)];
+  }
+  return directRoute(from, to);
+}
+
+function directRoute(from: Anchor, to: Anchor): Pt[] {
   const near = (a: number, b: number) => Math.abs(a - b) < 0.05;
   const clean = (pts: Pt[]) =>
     pts.filter((p, i) => i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 0.01);
