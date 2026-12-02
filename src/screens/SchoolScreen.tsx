@@ -95,6 +95,8 @@ interface Placed {
   sit?: boolean;
   /** Assis derrière la table : bas du corps caché. */
   clip?: boolean;
+  /** Minuteur au-dessus de la tête (guichet, Chaporacle, cours, examen). */
+  timer?: { progress: number; icon: string };
 }
 
 /** Ancrage (grille absolue + salle) de chaque élève visible. */
@@ -170,6 +172,7 @@ function placeStudents(game: GameState): Placed[] {
         back: course || atDesk,
         flip: course,
         prio: 0,
+        timer: timerFor(st, seat),
       });
     });
     st.queue.slice(0, MAX_QUEUE_SHOWN).forEach((id, k) => {
@@ -184,6 +187,23 @@ function placeStudents(game: GameState): Placed[] {
     });
   }
   return out.sort((a, b) => a.prio - b.prio).slice(0, MAX_AGENTS);
+}
+
+/** Icône du minuteur selon le lieu (et la matière). */
+function timerFor(st: Station, seat: Station['seats'][number]) {
+  if (seat.total <= 0) return undefined;
+  const icon =
+    st.kind === 'course' && st.courseId
+      ? COURSES[st.courseId].icon
+      : st.kind === 'reception'
+        ? '📜'
+        : st.kind === 'sorting'
+          ? '🎩'
+          : st.kind === 'exam'
+            ? '🎓'
+            : null;
+  if (!icon) return undefined;
+  return { progress: 1 - seat.remaining / seat.total, icon };
 }
 
 function seatsOf(st: Station): Pt[] {
@@ -614,6 +634,7 @@ export function SchoolScreen() {
                   flip={p.flip}
                   sit={p.sit}
                   clip={p.clip}
+                  timer={p.timer}
                   from={fresh ? gate : undefined}
                 />
               );

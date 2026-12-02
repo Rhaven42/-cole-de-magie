@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import type { Student } from '../engine';
 import { Chibi } from './Chibi';
+import { TimerRing } from './TimerRing';
 import { iso, route, type Anchor } from './iso';
 
 const SIZE = 42;
@@ -25,7 +26,10 @@ export function Walker({
   flip = false,
   sit = false,
   clip = false,
+  timer,
 }: {
+  /** Minuteur (cours, guichet…) affiché au-dessus de la tête une fois installé. */
+  timer?: { progress: number; icon: string };
   student: Student;
   anchor: Anchor;
   sleeping: boolean;
@@ -47,6 +51,7 @@ export function Walker({
   const [showBack] = useState(() => new Animated.Value(back ? 1 : 0));
   /** 1 une fois assis (arrivé à table), 0 pendant la marche. */
   const [seated] = useState(() => new Animated.Value(sit && !from ? 1 : 0));
+  const [arrived, setArrived] = useState(!from);
   const last = useRef<Anchor>(init);
   const here = useRef(start);
   const key = `${anchor.room}|${anchor.g.x.toFixed(2)}|${anchor.g.y.toFixed(2)}`;
@@ -66,6 +71,7 @@ export function Walker({
     let cancelled = false;
     let current: Animated.CompositeAnimation | null = null;
     seated.setValue(0);
+    setArrived(false);
     const half = (to: number) =>
       Animated.timing(stride, {
         toValue: to,
@@ -83,6 +89,7 @@ export function Walker({
         flipV.setValue(flip ? -1 : 1);
         showBack.setValue(back ? 1 : 0);
         seated.setValue(sitRef.current ? 1 : 0);
+        setArrived(true);
         return;
       }
       const p = pts[i];
@@ -176,6 +183,11 @@ export function Walker({
         </Animated.View>
       ) : null}
       {sleeping ? <Text style={styles.zzz}>z</Text> : null}
+      {timer && arrived ? (
+        <View style={styles.timer}>
+          <TimerRing progress={timer.progress} icon={timer.icon} />
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -202,6 +214,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'rgba(255,200,40,0.9)',
   },
+  timer: { position: 'absolute', top: -30, left: SIZE / 2 - 16 },
   zzz: {
     position: 'absolute',
     top: -10,
