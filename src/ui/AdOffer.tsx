@@ -122,7 +122,7 @@ export function AdOffer() {
 }
 
 const styles = StyleSheet.create({
-  bubbleWrap: { position: 'absolute', left: space.md, top: 90 },
+  bubbleWrap: { position: 'absolute', left: space.md, top: 120 },
   bubble: {
     backgroundColor: '#FFF3D6',
     borderRadius: 30,

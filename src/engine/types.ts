@@ -158,6 +158,16 @@ export interface GameState {
   boostUntil?: number;
   /** Horodatage réel (ms) du prochain fruit de l'Arbre enchanté (absent = mûr). */
   treeReadyAt?: number;
+  /** Objectif guidé en cours (index dans GOALS). */
+  goalIndex?: number;
+  /** Succès : paliers récupérés (id → 0..3). */
+  achievements?: Partial<Record<string, number>>;
+  /** Compteurs d'actions (événements attrapés, fruits cueillis…). */
+  counters?: Partial<Record<string, number>>;
+  /** Annexes construites (id → niveau). */
+  annexes?: Partial<Record<string, number>>;
+  /** Talents du directeur (id → niveau) et points déjà dépensés. */
+  talents?: Partial<Record<string, number>>;
   /** Achats de la boutique de Diamants (id → niveau). */
   gemShop?: Partial<Record<string, number>>;
   totals: Totals;

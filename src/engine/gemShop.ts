@@ -1,6 +1,7 @@
 import { ADS } from '../data/ads';
 import { GEM_BONUS, GEM_ITEMS, OFFLINE_BASE, TREE, type GemItemId } from '../data/gemShop';
 import { courseReward, serviceTime } from './modifiers';
+import { bump } from './goals';
 import type { GameState } from './types';
 
 /** Éclats gagnés par minute (estimation à partir des salles de cours). */
@@ -83,6 +84,7 @@ export function harvestTree(state: GameState, nowMs: number, withAd: boolean): b
   state.coins += n;
   state.totals.coinsEarned += n;
   if (withAd) state.gems += TREE.adGems;
+  bump(state, 'treeHarvests');
   state.treeReadyAt = nowMs + treeEvery(state) * 1000;
   return true;
 }

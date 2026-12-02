@@ -55,6 +55,7 @@ import { Walker } from '../ui/Walker';
 import { Ambient, Explosion } from '../ui/Ambient';
 import { MagicTree, treeScreenPos } from '../ui/MagicTree';
 import { Ghosts } from '../ui/Ghosts';
+import { GoalBanner } from '../ui/GoalBanner';
 import {
   DecorEditorBar,
   editorDragEnd,
@@ -637,6 +638,7 @@ export function SchoolScreen() {
         <Text style={styles.collectText}>💰 Tout récolter</Text>
       </Pressable>
       {editing ? null : <AdOffer />}
+      {editing ? null : <GoalBanner />}
       <DecorEditorBar />
     </View>
   );

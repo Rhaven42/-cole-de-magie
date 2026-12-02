@@ -9,6 +9,8 @@ import {
   upgradeProf,
   upgradeSpeed,
   claimAd,
+  claimGoal,
+  claimAchievement,
   harvestTree,
   buyGemItem,
   offlineCap,
@@ -127,6 +129,8 @@ interface Store {
   upgradeProf(id: CourseId): boolean;
   upgradeSpeed(id: string): boolean;
   claimAd(): boolean;
+  claimGoal(): boolean;
+  claimAchievement(id: string): boolean;
   dismissAd(): void;
   /** Arbre enchanté : cueillir le fruit (avec la pub : +Diamant). */
   harvestTree(withAd: boolean): boolean;
@@ -472,6 +476,8 @@ export const useGame = create<Store>((set, get) => {
     upgradeProf: (id) => purchased(upgradeProf(get().game, id)),
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
     claimAd: () => purchased(claimAd(get().game)),
+    claimGoal: () => purchased(claimGoal(get().game)),
+    claimAchievement: (id) => purchased(claimAchievement(get().game, id)),
     harvestTree: (withAd) => purchased(harvestTree(get().game, Date.now(), withAd)),
     buyGemItem: (id) => purchased(buyGemItem(get().game, id)),
     panel: null,
