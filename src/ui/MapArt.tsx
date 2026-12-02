@@ -1573,7 +1573,12 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
     });
   }
 
-  for (const d of ROOM_DECOR[kind] ?? [])
+  // Objets spéciaux visibles de la salle : le décor ordinaire leur laisse la place.
+  const shownProps = r.courseId
+    ? (COURSE_PROPS[r.courseId as CourseId] ?? []).filter((p) => !p.cost || r.props.includes(p.id))
+    : [];
+  for (const d of ROOM_DECOR[kind] ?? []) {
+    if (shownProps.some((p) => Math.hypot(p.x - d.x, p.y - d.y) < 1.3)) continue;
     decor(
       `d-${d.sprite}-${d.x}-${d.y}`,
       d.sprite as SpriteName,
@@ -1581,13 +1586,12 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
       o.y + d.y * R,
       d.width,
     );
+  }
   // Objets ajoutés dans l'éditeur.
   for (const a of addedItems(r.id))
     decor(`add-${a.id}`, a.sprite as SpriteName, o.x + a.x, o.y + a.y, a.w);
-  if (r.courseId)
-    for (const p of COURSE_PROPS[r.courseId as CourseId] ?? [])
-      if (!p.cost || r.props.includes(p.id))
-        decor(`p-${p.id}`, p.sprite as SpriteName, o.x + p.x * R, o.y + p.y * R, p.width);
+  for (const p of shownProps)
+    decor(`p-${p.id}`, p.sprite as SpriteName, o.x + p.x * R, o.y + p.y * R, p.width);
   if (r.kind !== 'hall')
     r.seats.forEach((sp, i) => {
       const gx = o.x + sp.x;

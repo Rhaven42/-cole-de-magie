@@ -21,8 +21,10 @@ export const ECONOMY = {
   seatTiers: { improved: 20, legendary: 40 },
   /** Effets d'un niveau de salle. */
   level: { timePerLevel: 0.04, coinPerLevel: 0.06, seatEveryLevels: 2 },
-  /** Places maximum dans une salle de cours. */
+  /** Places maximum dans une salle de cours (plafond absolu). */
   courseMaxSeats: 12,
+  /** Places max d'une salle de cours = base + niveau de la salle (4 au niv. 1, 12 au niv. 9). */
+  courseSeatsBase: 3,
   /** Prix d'une place supplémentaire de salle de cours = reward × ce facteur. */
   courseSeatPriceFactor: 9,
 };

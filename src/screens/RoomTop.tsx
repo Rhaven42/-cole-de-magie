@@ -11,6 +11,7 @@ import {
   addSeatCost,
   courseReward,
   levelUpCost,
+  levelForNextSeat,
   maxSeats,
   profLevel,
   propCost,
@@ -49,11 +50,14 @@ export function UpgradeButton({
   coins,
   onPress,
   label = 'Améliorer',
+  blocked,
 }: {
   cost: number | null;
   coins: number;
   onPress: () => void;
   label?: string;
+  /** Texte affiché quand l'achat n'est pas encore possible (ex. « Niv. 4 requis »). */
+  blocked?: string;
 }) {
   const ok = cost !== null && coins >= cost;
   // Anti double appui : un achat à la fois, même en tapotant très vite.
@@ -74,7 +78,9 @@ export function UpgradeButton({
         pressed && ok && { transform: [{ scale: 0.97 }] },
       ]}
     >
-      <Text style={styles.btnLabel}>{cost === null ? 'Maximum' : label}</Text>
+      <Text style={[styles.btnLabel, blocked && cost === null ? { fontSize: 12 } : null]}>
+        {cost === null ? (blocked ?? 'Maximum') : label}
+      </Text>
       {cost !== null ? <Text style={styles.btnCost}>💰 {formatNumber(cost)}</Text> : null}
     </Pressable>
   );
@@ -96,9 +102,14 @@ export function RoomTop({ st, game }: { st: Station; game: GameState }) {
     : serviceTime(st, 0, undefined, game);
   const target = st.seats.length ? slowestSeat(st) : -1;
   const max = maxSeats(st);
+  const capAll = isCourse ? ECONOMY.courseMaxSeats : max;
+  const nextSeatLevel = st.seats.length >= max ? levelForNextSeat(st) : null;
   // Chrono : améliore la place la plus lente (la moins améliorée).
   const prof = isCourse ? NAMED_PROFESSORS[st.courseId!] : undefined;
   const props = isCourse ? (COURSE_PROPS[st.courseId!] ?? []) : [];
+  const propBonus = props
+    .filter((p) => (st.props ?? []).includes(p.id))
+    .reduce((a, p) => a + (p.coinBonus ?? 0), 0);
   const desc = isCourse
     ? `${COURSES[st.courseId!].icon} ${formatDuration(COURSES[st.courseId!].duration)} de cours · ${COURSES[st.courseId!].xp} XP`
     : `${SERVICES[st.kind as Exclude<Station['kind'], 'course'>].icon} ${st.seats.length} ${st.seats.length > 1 ? 'places' : 'place'}`;
@@ -125,7 +136,10 @@ export function RoomTop({ st, game }: { st: Station; game: GameState }) {
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
             {isCourse && next > reward ? (
-              <Text style={styles.nextText}>Suivant : +{formatNumber(next - reward)} 💰</Text>
+              <Text style={styles.nextText}>
+                Suivant : +{formatNumber(next - reward)} 💰 par élève
+                {maxSeats({ ...st, level: st.level + 1 }) > max ? ' · +1 place max' : ''}
+              </Text>
             ) : (
               <Text style={styles.nextText}>
                 −{Math.round(ECONOMY.level.timePerLevel * 100)} % de durée par niveau
@@ -150,21 +164,24 @@ export function RoomTop({ st, game }: { st: Station; game: GameState }) {
       <View style={styles.panels}>
         <View style={[styles.panel, { flex: 1 }]}>
           <Text style={styles.panelTitle}>
-            {st.seats.length} {st.seats.length > 1 ? 'Places' : 'Place'}
+            Places {st.seats.length} / {max}
           </Text>
           <View style={styles.seatGrid}>
-            {Array.from({ length: Math.min(max, 12) }, (_, i) => {
+            {Array.from({ length: Math.min(capAll, 12) }, (_, i) => {
               const seat = st.seats[i];
+              const locked = !seat && i >= max;
               return (
                 <View
                   key={i}
                   style={[
                     styles.seat,
-                    seat ? styles.seatOn : styles.seatOff,
+                    seat ? styles.seatOn : locked ? styles.seatLocked : styles.seatOff,
                     seat?.occupant !== null && seat ? styles.seatBusy : null,
                   ]}
                 >
-                  <Text style={{ fontSize: 10 }}>{seat ? '👤' : ''}</Text>
+                  <Text style={{ fontSize: locked ? 8 : 10 }}>
+                    {seat ? '👤' : locked ? '🔒' : '＋'}
+                  </Text>
                 </View>
               );
             })}
@@ -173,6 +190,8 @@ export function RoomTop({ st, game }: { st: Station; game: GameState }) {
             cost={addSeatCost(st)}
             coins={coins}
             onPress={() => store.addSeat(st.id)}
+            label="+1 place"
+            blocked={nextSeatLevel ? `Salle niv. ${nextSeatLevel} requise` : undefined}
           />
         </View>
         <View style={[styles.panel, { flex: 1 }]}>
@@ -194,43 +213,58 @@ export function RoomTop({ st, game }: { st: Station; game: GameState }) {
         </View>
       </View>
 
-      {/* Emplacements d'objets spéciaux */}
+      {/* Objets spéciaux de la salle : nom, effet, installé ou à débloquer */}
       {props.length ? (
-        <View style={styles.slots}>
+        <View style={styles.propsBox}>
+          <Text style={styles.propsTitle}>✨ Objets spéciaux de la salle</Text>
           {props.map((p) => {
             const owned = !p.cost || (st.props ?? []).includes(p.id);
             const cost = owned ? null : propCost(st, p.id);
-            const can = cost !== null && coins >= cost;
             const sp = SPRITES[p.sprite as SpriteName];
+            const effect = p.coinBonus
+              ? `+${Math.round(p.coinBonus * 100)} % d’Éclats pour chaque cours de cette salle`
+              : 'Décoration de la salle (offerte)';
             return (
-              <Pressable
-                key={p.id}
-                accessibilityRole="button"
-                accessibilityLabel={p.name}
-                onPress={can ? () => store.buyProp(st.id, p.id) : undefined}
-                style={[styles.slot, owned ? styles.slotOwned : can ? styles.slotCan : null]}
-              >
-                {sp ? (
-                  <Image
-                    source={sp.src}
-                    style={[styles.slotImg, !owned && { opacity: 0.35 }]}
-                    resizeMode="contain"
+              <View key={p.id} style={[styles.propCard, owned && styles.propOwned]}>
+                <View style={styles.propArt}>
+                  {sp ? (
+                    <Image
+                      source={sp.src}
+                      style={[styles.propImg, !owned && { opacity: 0.45 }]}
+                      resizeMode="contain"
+                    />
+                  ) : null}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.propName}>{p.name}</Text>
+                  <Text style={styles.propEffect}>{effect}</Text>
+                  {owned && p.cost ? (
+                    <Text style={styles.propDone}>
+                      ✓ Installé dans la salle (visible sur la carte)
+                    </Text>
+                  ) : null}
+                </View>
+                {owned ? (
+                  <View style={styles.propCheck}>
+                    <Text style={styles.propCheckText}>✓</Text>
+                  </View>
+                ) : (
+                  <UpgradeButton
+                    cost={cost}
+                    coins={coins}
+                    label="Installer"
+                    onPress={() => store.buyProp(st.id, p.id)}
                   />
-                ) : null}
-                {owned ? null : (
-                  <Text style={styles.slotCost}>
-                    {can ? '➕' : '🔒'} {formatNumber(cost ?? 0)}
-                  </Text>
                 )}
-              </Pressable>
+              </View>
             );
           })}
+          {propBonus > 0 ? (
+            <Text style={styles.propTotal}>
+              Bonus total des objets : +{Math.round(propBonus * 100)} % d’Éclats
+            </Text>
+          ) : null}
         </View>
-      ) : null}
-      {props.length ? (
-        <Text style={styles.slotHint}>
-          Objets spéciaux : touchez un emplacement pour l’installer (+6 % / +10 % d’Éclats).
-        </Text>
       ) : null}
 
       {/* Le prof de la salle */}
@@ -334,7 +368,51 @@ const styles = StyleSheet.create({
   },
   seatOn: { backgroundColor: '#F6E27A', borderColor: '#C9A23A' },
   seatBusy: { backgroundColor: '#FFD23F' },
-  seatOff: { backgroundColor: '#7A5A3A', borderColor: '#5A3E22' },
+  seatOff: { backgroundColor: '#F3E3BF', borderColor: '#C9A23A', borderStyle: 'dashed' },
+  seatLocked: { backgroundColor: '#7A5A3A', borderColor: '#5A3E22' },
+  propsBox: {
+    backgroundColor: PAPER,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: BORDER,
+    padding: space.sm,
+    marginBottom: space.sm,
+    gap: 6,
+  },
+  propsTitle: { fontWeight: '900', fontSize: 15, color: '#4A2E16' },
+  propCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    backgroundColor: '#FBF1DA',
+    borderRadius: radius.sm,
+    borderWidth: 1.5,
+    borderColor: BORDER,
+    padding: 6,
+  },
+  propOwned: { borderColor: '#5FAE3A', backgroundColor: '#EEF6DF' },
+  propArt: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.sm,
+    backgroundColor: '#E6CFA0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  propImg: { width: 48, height: 48 },
+  propName: { fontWeight: '900', color: '#4A2E16' },
+  propEffect: { fontSize: 11, color: '#6B4A2A' },
+  propDone: { fontSize: 11, color: '#3D7A22', fontWeight: '800', marginTop: 2 },
+  propCheck: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#5FAE3A',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  propCheckText: { color: '#fff', fontWeight: '900', fontSize: 18 },
+  propTotal: { fontSize: 12, color: '#3D7A22', fontWeight: '900', textAlign: 'center' },
   clock: {
     width: 92,
     height: 92,

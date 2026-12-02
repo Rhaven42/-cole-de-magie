@@ -48,6 +48,7 @@ import { applyTuning } from '../data/tuning';
 import { seatSpot } from '../ui/iso';
 import { t } from '../i18n';
 import { EVENTS } from '../data/events';
+import { COURSE_PROPS } from '../data/roomProps';
 
 export interface Floater {
   key: number;
@@ -446,7 +447,25 @@ export const useGame = create<Store>((set, get) => {
       return ok;
     },
     upgradeTrack: (id, tr) => purchased(upgradeTrack(get().game, id, tr)),
-    buyProp: (id, pr) => purchased(buyProp(get().game, id, pr)),
+    buyProp: (id, pr) => {
+      const ok = purchased(buyProp(get().game, id, pr));
+      const cid = get().game.stations[id]?.courseId;
+      const def = cid ? COURSE_PROPS[cid]?.find((x) => x.id === pr) : undefined;
+      if (ok && def)
+        set((s) => ({
+          floaters: [
+            ...s.floaters,
+            {
+              key: keySeq++,
+              stationId: id,
+              text: `✨ ${def.name} installé !`,
+              color: '#E9C8FF',
+              born: Date.now(),
+            },
+          ],
+        }));
+      return ok;
+    },
     buyCourse: (id) => purchased(buyCourse(get().game, id)),
     buyDorm: () => purchased(buyDorm(get().game)),
     buyExam: () => purchased(buyExam(get().game)),

@@ -16,8 +16,17 @@ function unitPrice(st: Station): number {
   return st.kind === 'course' ? COURSES[st.courseId!].reward : SERVICES[st.kind].seatPrice / 6;
 }
 
+/** Places max d'une salle : pour un cours, elles augmentent avec le niveau de la salle. */
 export function maxSeats(st: Station): number {
-  return st.kind === 'course' ? ECONOMY.courseMaxSeats : SERVICES[st.kind].maxSeats;
+  if (st.kind !== 'course') return SERVICES[st.kind].maxSeats;
+  return Math.min(ECONOMY.courseMaxSeats, ECONOMY.courseSeatsBase + st.level);
+}
+
+/** Niveau de salle requis pour ouvrir une place de plus (null : plafond absolu atteint). */
+export function levelForNextSeat(st: Station): number | null {
+  if (st.kind !== 'course') return null;
+  if (st.seats.length >= ECONOMY.courseMaxSeats) return null;
+  return Math.max(st.level + 1, st.seats.length + 1 - ECONOMY.courseSeatsBase);
 }
 
 // ─── Coûts (null = impossible / maximum atteint) ─────────────────────────────
