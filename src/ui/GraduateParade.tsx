@@ -8,7 +8,7 @@ import { SPRITES, type SpriteName } from '../assets';
 import { CAREERS, type CareerId } from '../data/progression';
 import { PLOTS } from '../data/layout';
 import { useGame } from '../state/store';
-import { gatePoint, iso, roomOrigin, route } from './iso';
+import { gatePoint, iso, roomSize, route, stationOrigin } from './iso';
 
 const SIZE = 46;
 const SPEED = 90;
@@ -25,8 +25,10 @@ function Graduate({ career, variant }: { career: CareerId; variant: number }) {
   const [face] = useState(() => new Animated.Value(1));
   useEffect(() => {
     if (!PLOTS.exam) return undefined;
-    const o = roomOrigin(PLOTS.exam);
-    const from = { x: o.x + 12, y: o.y + 6 };
+    const o = stationOrigin('exam');
+    if (!o) return undefined;
+    const { w, h } = roomSize('exam');
+    const from = { x: o.x + w / 2, y: o.y + h / 2 };
     const pts = route({ g: from, room: 'exam' }, { g: gatePoint(), room: null }).map((p) =>
       iso(p.x, p.y),
     );
