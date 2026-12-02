@@ -163,6 +163,10 @@ export interface GameState {
   /** Événement surprise en cours dans une salle (bulle à toucher). */
   surprise?: { stationId: string; until: number };
   nextSurpriseAt?: number;
+  /** Quêtes des profs récupérées (matière → nombre). */
+  profQuests?: Partial<Record<string, number>>;
+  /** Prochaine inspection (temps de jeu). */
+  nextInspectionAt?: number;
   /** Objectif guidé en cours (index dans GOALS). */
   goalIndex?: number;
   /** Succès : paliers récupérés (id → 0..3). */
@@ -196,6 +200,7 @@ export type GameEvent =
   | { type: 'fail'; stationId: string; studentId: number }
   | { type: 'arrived'; studentId: number }
   | { type: 'star'; studentId: number; name: string }
+  | { type: 'inspection'; report: import('./quests').InspectionReport }
   | { type: 'left'; studentId: number; name: string; reason?: 'wait' | 'done' }
   | { type: 'sorted'; studentId: number; name: string; house: HouseId; line: number }
   | { type: 'cupWon'; house: HouseId; coins: number }

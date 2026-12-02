@@ -22,6 +22,7 @@ import {
 import { pick, random, randInt, weightedIndex } from './rng';
 import { bump } from './goals';
 import { updateSurprise } from './surprises';
+import { runInspection } from './quests';
 import { STAR } from '../data/surprises';
 import type { GameEvent, GameState, Station, Student } from './types';
 
@@ -420,6 +421,8 @@ export function tick(state: GameState, dt: number = TICK_SECONDS): GameEvent[] {
   }
   for (const st of stations) fillSeats(state, st);
   updateSurprise(state);
+  const report = runInspection(state);
+  if (report) events.push({ type: 'inspection', report });
   // Managers : récolte automatique des coffres
   for (const id of Object.keys(state.managers)) {
     const st = state.stations[id];

@@ -6,6 +6,9 @@ import type { GameState, Student } from '../types';
 export function quietGame(seed = 42): GameState {
   const g = createGame(seed);
   g.arrivalTimer = -1e9;
+  // Pas d'inspection ni d'événement surprise pendant les tests ciblés.
+  g.nextInspectionAt = Infinity;
+  g.nextSurpriseAt = Infinity;
   return g;
 }
 

@@ -10,6 +10,8 @@ import {
   upgradeSpeed,
   claimAd,
   claimGoal,
+  claimProfQuest,
+  type InspectionReport,
   catchSurprise,
   claimAchievement,
   harvestTree,
@@ -131,6 +133,10 @@ interface Store {
   upgradeSpeed(id: string): boolean;
   claimAd(): boolean;
   claimGoal(): boolean;
+  claimProfQuest(id: CourseId): boolean;
+  /** Dernier rapport d'inspection à afficher. */
+  inspection: InspectionReport | null;
+  setInspection(r: InspectionReport | null): void;
   catchSurprise(): boolean;
   claimAchievement(id: string): boolean;
   dismissAd(): void;
@@ -233,6 +239,8 @@ export const useGame = create<Store>((set, get) => {
           title: e.name,
           born: now,
         });
+      } else if (e.type === 'inspection') {
+        set({ inspection: e.report });
       } else if (e.type === 'star') {
         toasts.push({
           key: keySeq++,
@@ -487,6 +495,9 @@ export const useGame = create<Store>((set, get) => {
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
     claimAd: () => purchased(claimAd(get().game)),
     claimGoal: () => purchased(claimGoal(get().game)),
+    claimProfQuest: (id) => purchased(claimProfQuest(get().game, id)),
+    inspection: null,
+    setInspection: (r) => set({ inspection: r }),
     catchSurprise: () => {
       const g = get().game;
       const id = g.surprise?.stationId;

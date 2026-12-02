@@ -2,7 +2,8 @@ import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { PORTRAITS } from '../assets/portraits';
 import { COURSE_IDS, COURSES } from '../data/courses';
 import { NAMED_PROFESSORS, PROF_UPGRADE, professorLabel } from '../data/professors';
-import { profLevel, profUpgradeCost } from '../engine';
+import { profLevel, profQuest, profUpgradeCost } from '../engine';
+import { PROF_QUESTS } from '../data/quests';
 import { t } from '../i18n';
 import { useGame, useTick } from '../state/store';
 import { colors, formatNumber, radius, space } from '../ui/theme';
@@ -60,6 +61,13 @@ export function StaffSheet() {
                     style={[styles.barFill, { width: `${(lvl / PROF_UPGRADE.maxLevel) * 100}%` }]}
                   />
                 </View>
+                {built ? (
+                  <QuestLine
+                    q={profQuest(game, cid)}
+                    done={(game.profQuests?.[cid] ?? 0) >= PROF_QUESTS.length}
+                    onClaim={() => store.claimProfQuest(cid)}
+                  />
+                ) : null}
                 {!built ? (
                   <Text style={styles.locked}>🔒 Salle à construire</Text>
                 ) : cost === null ? (
@@ -83,7 +91,47 @@ export function StaffSheet() {
   );
 }
 
+/** Quête du prof : « Réussir N cours dans ma salle », puis récompense et petite phrase. */
+function QuestLine({
+  q,
+  done,
+  onClaim,
+}: {
+  q: ReturnType<typeof profQuest>;
+  done: boolean;
+  onClaim: () => void;
+}) {
+  if (done || !q) return <Text style={styles.questDone}>📜 Toutes ses quêtes sont faites</Text>;
+  return (
+    <View style={styles.quest}>
+      <Text style={styles.questText}>
+        📜 Réussir {q.quest.target} cours ({Math.min(q.value, q.quest.target)}/{q.quest.target})
+      </Text>
+      {q.done ? (
+        <Pressable style={styles.questBtn} onPress={onClaim}>
+          <Text style={styles.questBtnText}>Récupérer +{q.quest.gems} 💎</Text>
+        </Pressable>
+      ) : null}
+      {q.index > 0 ? (
+        <Text style={styles.questLine}>« {PROF_QUESTS[q.index - 1].line} »</Text>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  quest: { width: '100%', marginBottom: 6 },
+  questText: { color: '#FFE9B8', fontSize: 11, fontWeight: '800' },
+  questDone: { color: '#9FE39F', fontSize: 11, fontWeight: '800', marginBottom: 6 },
+  questLine: { color: '#D9C7A0', fontSize: 10, fontStyle: 'italic' },
+  questBtn: {
+    marginTop: 3,
+    backgroundColor: '#3A9FD9',
+    borderRadius: 6,
+    paddingVertical: 3,
+    alignItems: 'center',
+  },
+  questBtnText: { color: '#fff', fontWeight: '900', fontSize: 12 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
   sheet: {
     maxHeight: '88%',

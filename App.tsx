@@ -18,6 +18,7 @@ import { OfflineModal } from './src/ui/OfflineModal';
 import { GemShop } from './src/ui/GemShop';
 import { TreePanel } from './src/ui/TreePanel';
 import { AdminPanel } from './src/screens/AdminPanel';
+import { InspectionModal } from './src/ui/InspectionModal';
 import { TabBar, type Tab } from './src/ui/TabBar';
 import { Toasts } from './src/ui/Toasts';
 import { colors } from './src/ui/theme';
@@ -55,6 +56,7 @@ function Game() {
       <TreePanel />
       <GemShop />
       <AdminPanel />
+      <InspectionModal />
     </View>
   );
 }
