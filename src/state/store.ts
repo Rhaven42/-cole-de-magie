@@ -10,6 +10,7 @@ import {
   upgradeSpeed,
   claimAd,
   claimGoal,
+  catchSurprise,
   claimAchievement,
   harvestTree,
   buyGemItem,
@@ -130,6 +131,7 @@ interface Store {
   upgradeSpeed(id: string): boolean;
   claimAd(): boolean;
   claimGoal(): boolean;
+  catchSurprise(): boolean;
   claimAchievement(id: string): boolean;
   dismissAd(): void;
   /** Arbre enchanté : cueillir le fruit (avec la pub : +Diamant). */
@@ -229,6 +231,14 @@ export const useGame = create<Store>((set, get) => {
           key: keySeq++,
           kind: 'left',
           title: e.name,
+          born: now,
+        });
+      } else if (e.type === 'star') {
+        toasts.push({
+          key: keySeq++,
+          kind: 'event',
+          icon: '🌟',
+          title: `Un élève doué arrive : ${e.name} ! (gains ×3)`,
           born: now,
         });
       } else if (e.type === 'cupWon') {
@@ -477,6 +487,25 @@ export const useGame = create<Store>((set, get) => {
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
     claimAd: () => purchased(claimAd(get().game)),
     claimGoal: () => purchased(claimGoal(get().game)),
+    catchSurprise: () => {
+      const g = get().game;
+      const id = g.surprise?.stationId;
+      const n = catchSurprise(g);
+      if (n > 0 && id)
+        set((s) => ({
+          floaters: [
+            ...s.floaters,
+            {
+              key: keySeq++,
+              stationId: id,
+              text: `⚡ Bien joué ! +${n} 💰`,
+              color: '#FFE36B',
+              born: Date.now(),
+            },
+          ],
+        }));
+      return purchased(n > 0);
+    },
     claimAchievement: (id) => purchased(claimAchievement(get().game, id)),
     harvestTree: (withAd) => purchased(harvestTree(get().game, Date.now(), withAd)),
     buyGemItem: (id) => purchased(buyGemItem(get().game, id)),

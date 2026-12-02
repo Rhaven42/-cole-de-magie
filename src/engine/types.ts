@@ -83,6 +83,8 @@ export interface Student {
   arrivedAt: number;
   /** Numéro du dernier grand repas pris (voir MEAL_BREAK). */
   ateMeal?: number;
+  /** Élève star : rapporte bien plus (aura dorée). */
+  star?: boolean;
   /** 7e année terminée : doit passer l'examen final avant le diplôme. */
   graduating?: boolean;
   activity: Activity;
@@ -158,6 +160,9 @@ export interface GameState {
   boostUntil?: number;
   /** Horodatage réel (ms) du prochain fruit de l'Arbre enchanté (absent = mûr). */
   treeReadyAt?: number;
+  /** Événement surprise en cours dans une salle (bulle à toucher). */
+  surprise?: { stationId: string; until: number };
+  nextSurpriseAt?: number;
   /** Objectif guidé en cours (index dans GOALS). */
   goalIndex?: number;
   /** Succès : paliers récupérés (id → 0..3). */
@@ -190,6 +195,7 @@ export type GameEvent =
   | { type: 'coins'; stationId: string; amount: number; studentId: number }
   | { type: 'fail'; stationId: string; studentId: number }
   | { type: 'arrived'; studentId: number }
+  | { type: 'star'; studentId: number; name: string }
   | { type: 'left'; studentId: number; name: string; reason?: 'wait' | 'done' }
   | { type: 'sorted'; studentId: number; name: string; house: HouseId; line: number }
   | { type: 'cupWon'; house: HouseId; coins: number }

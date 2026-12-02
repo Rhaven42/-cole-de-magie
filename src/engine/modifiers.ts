@@ -12,6 +12,7 @@ import { EVENT_RULES } from '../data/events';
 import { RELIC_BONUS, RELIC_SETS, RELICS } from '../data/collection';
 import { PRESTIGE } from '../data/environments';
 import { GEM_BONUS } from '../data/gemShop';
+import { STAR } from '../data/surprises';
 import type { GameState, Station, Student } from './types';
 
 /** Durée de base du service d'un lieu. */
@@ -124,7 +125,7 @@ export function propCoinMult(st: Station): number {
 
 export function courseReward(
   st: Station,
-  s: Pick<Student, 'house' | 'mood'> & { year?: number },
+  s: Pick<Student, 'house' | 'mood'> & { year?: number; star?: boolean },
   state?: GameState,
   seatIndex?: number,
 ): number {
@@ -143,6 +144,7 @@ export function courseReward(
       r *= EVENT_RULES.shootingStarsMult;
   }
   if (s.house) r *= HOUSES[s.house].bonus.coinMult ?? 1;
+  if (s.star) r *= STAR.coinMult;
   if (s.mood < NEEDS.lowMood) r *= NEEDS.lowMoodCoinMult;
   return Math.max(1, Math.round(r));
 }

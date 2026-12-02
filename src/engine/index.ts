@@ -12,3 +12,4 @@ export * from './ads';
 export * from './events';
 export * from './gemShop';
 export * from './goals';
+export * from './surprises';

@@ -137,6 +137,7 @@ export function Walker({
       style={[styles.wrap, { transform: [{ translateX: pos.x }, { translateY: pos.y }] }]}
     >
       <Animated.View style={[styles.shadow, { opacity: standing }]} />
+      {student.star ? <View style={styles.aura} /> : null}
       <Animated.View
         style={{ transform: [{ translateY: bob }, { rotate: sway }, { scaleX: flipV }] }}
       >
@@ -189,6 +190,17 @@ const styles = StyleSheet.create({
     height: 5,
     borderRadius: 3,
     backgroundColor: 'rgba(0,0,0,0.25)',
+  },
+  aura: {
+    position: 'absolute',
+    bottom: -4,
+    left: -2,
+    width: SIZE + 4,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,214,80,0.45)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,200,40,0.9)',
   },
   zzz: {
     position: 'absolute',

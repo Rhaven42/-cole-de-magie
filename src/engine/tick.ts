@@ -20,6 +20,9 @@ import {
   trackSum,
 } from './modifiers';
 import { pick, random, randInt, weightedIndex } from './rng';
+import { bump } from './goals';
+import { updateSurprise } from './surprises';
+import { STAR } from '../data/surprises';
 import type { GameEvent, GameState, Station, Student } from './types';
 
 export const TICK_SECONDS = 0.25;
@@ -54,6 +57,11 @@ export function spawnStudent(state: GameState, events: GameEvent[]): Student {
     arrivedAt: state.time,
     activity: { mode: 'free', since: state.time },
   };
+  if (random(state) < STAR.chance) {
+    s.star = true;
+    bump(state, 'starStudents');
+    events.push({ type: 'star', studentId: id, name: s.name });
+  }
   state.students[id] = s;
   state.totals.arrived++;
   joinQueue(state, s, state.stations.reception);
@@ -411,6 +419,7 @@ export function tick(state: GameState, dt: number = TICK_SECONDS): GameEvent[] {
     if (s.activity.mode === 'free') decide(state, s, events);
   }
   for (const st of stations) fillSeats(state, st);
+  updateSurprise(state);
   // Managers : récolte automatique des coffres
   for (const id of Object.keys(state.managers)) {
     const st = state.stations[id];

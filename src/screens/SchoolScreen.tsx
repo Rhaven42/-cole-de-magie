@@ -55,6 +55,7 @@ import { Walker } from '../ui/Walker';
 import { Ambient, Explosion } from '../ui/Ambient';
 import { MagicTree, treeScreenPos } from '../ui/MagicTree';
 import { Ghosts } from '../ui/Ghosts';
+import { SurpriseBubble, surprisePoint } from '../ui/SurpriseBubble';
 import { GoalBanner } from '../ui/GoalBanner';
 import {
   DecorEditorBar,
@@ -387,6 +388,14 @@ export function SchoolScreen() {
       editorTap(mx, my);
       return;
     }
+    // 0. Événement surprise en classe : la bulle passe avant tout.
+    if (g.surprise && g.surprise.until > g.time) {
+      const sp = surprisePoint(g.surprise.stationId);
+      if (sp && Math.abs(mx - sp.x) < 70 && Math.abs(my - sp.y) < 45) {
+        store.catchSurprise();
+        return;
+      }
+    }
     // 0. Arbre enchanté de la cour
     const tp = treeScreenPos();
     if (Math.abs(mx - tp.x) < 50 && my < tp.y + 8 && my > tp.y - 150) {
@@ -589,6 +598,7 @@ export function SchoolScreen() {
             <Ambient game={game} />
             <MagicTree game={game} />
             <Ghosts />
+            <SurpriseBubble game={game} />
             <EditorMarker />
             <SortingHat game={game} />
             <EventMarkers game={game} />
