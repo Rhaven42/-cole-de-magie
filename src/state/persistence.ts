@@ -65,3 +65,22 @@ export async function writeDecor(d: DecorEdits): Promise<void> {
     // ignoré
   }
 }
+
+const ADMIN_CODE_KEY = 'arcanum.adminCode';
+
+/** Code d'accès à l'administration choisi par l'utilisateur (null : code par défaut). */
+export async function loadAdminCode(): Promise<string | null> {
+  try {
+    return await AsyncStorage.getItem(ADMIN_CODE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function writeAdminCode(code: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(ADMIN_CODE_KEY, code);
+  } catch {
+    // ignoré
+  }
+}

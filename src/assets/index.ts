@@ -336,7 +336,7 @@ export const SPRITES = {
   shieldTarget: { src: require('./sprites/shieldTarget.png'), w: 133, h: 200 },
   shopBaguettes: { src: require('./sprites/shopBaguettes.png'), w: 226, h: 290 },
   shopBalais: { src: require('./sprites/shopBalais.png'), w: 234, h: 266 },
-  shopBonbons: { src: require('./sprites/shopBonbons.png'), w: 227, h: 269 },
+  shopBonbons: { src: require('./sprites/shopBonbons.png'), w: 265, h: 300 },
   shopFarces: { src: require('./sprites/shopFarces.png'), w: 230, h: 253 },
   shopHiboux: { src: require('./sprites/shopHiboux.png'), w: 217, h: 270 },
   shopLivres: { src: require('./sprites/shopLivres.png'), w: 236, h: 268 },

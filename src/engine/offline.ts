@@ -16,6 +16,12 @@ export interface OfflineSummary {
   courses: number;
   arrived: number;
   left: number;
+  /** Notes des inspections passées pendant l'absence. */
+  inspections?: string[];
+  /** Maisons gagnantes des saisons terminées pendant l'absence. */
+  cups?: string[];
+  /** Élèves stars arrivés pendant l'absence. */
+  stars?: number;
 }
 
 /** Secondes écoulées depuis la dernière sauvegarde, protégées contre une horloge reculée. */
@@ -30,9 +36,16 @@ export function catchUp(state: GameState, seconds: number): OfflineSummary {
   const pendingOf = () => Object.values(state.stations).reduce((a, st) => a + st.pending, 0);
   const coinsBefore = state.totals.coinsEarned + pendingOf();
   let remaining = seconds;
+  const inspections: string[] = [];
+  const cups: string[] = [];
+  let stars = 0;
   while (remaining > 0) {
     const dt = Math.min(OFFLINE_STEP, remaining);
-    tick(state, dt);
+    for (const e of tick(state, dt)) {
+      if (e.type === 'inspection') inspections.push(e.report.grade);
+      else if (e.type === 'cupWon') cups.push(e.house);
+      else if (e.type === 'star') stars++;
+    }
     remaining -= dt;
   }
   return {
@@ -41,5 +54,8 @@ export function catchUp(state: GameState, seconds: number): OfflineSummary {
     courses: state.totals.coursesPassed - before.coursesPassed,
     arrived: state.totals.arrived - before.arrived,
     left: state.totals.left - before.left,
+    inspections,
+    cups,
+    stars,
   };
 }

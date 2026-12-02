@@ -65,6 +65,8 @@ function spriteH(name: string, w: number): number {
  */
 export const MAP_VIEW = {
   center: () => ({ x: 0, y: 0 }),
+  /** Centre la carte sur un point (coordonnées carte). */
+  focus: (_mx: number, _my: number) => {},
 };
 
 /** Pose un nouvel objet au point (coordonnées carte) et le sélectionne. */

@@ -27,6 +27,20 @@ export function OfflineModal() {
               😤 {t('offline.left', { n: summary.left })}
             </Text>
           ) : null}
+          {summary.inspections?.length ? (
+            <Text style={styles.line}>
+              📋 Inspection{summary.inspections.length > 1 ? 's' : ''} : note
+              {summary.inspections.length > 1 ? 's' : ''} {summary.inspections.join(', ')}
+            </Text>
+          ) : null}
+          {summary.cups?.length ? (
+            <Text style={styles.line}>
+              🏆 Coupe des Maisons : {summary.cups.map((h) => t(`house.${h}`)).join(', ')}
+            </Text>
+          ) : null}
+          {summary.stars ? (
+            <Text style={styles.line}>🌟 {summary.stars} élève(s) doué(s) arrivé(s)</Text>
+          ) : null}
           {summary.cap ? (
             <Text style={styles.cap}>
               ⏳ Plafond hors-ligne : {formatDuration(summary.cap)} · allonge-le avec la Veilleuse

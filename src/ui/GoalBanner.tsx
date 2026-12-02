@@ -1,5 +1,22 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { currentGoal } from '../engine';
+import { currentGoal, type GameState } from '../engine';
+import type { Metric } from '../data/goals';
+import { annexPoint } from './annexLayout';
+import { MAP_VIEW } from './DecorEditor';
+import { iso } from './iso';
+import { treeScreenPos } from './MagicTree';
+import { surprisePoint } from './SurpriseBubble';
+
+/** Point de la carte à montrer pour un objectif (null : rien de précis à montrer). */
+function focusPoint(m: Metric, game: GameState): { x: number; y: number } | null {
+  if (m === 'treeHarvests') return treeScreenPos();
+  if (m === 'annexLevels') {
+    const p = annexPoint('baguettes');
+    return p ? iso(p.x, p.y) : null;
+  }
+  if (m === 'eventsCaught' && game.surprise) return surprisePoint(game.surprise.stationId);
+  return null;
+}
 import { useGame } from '../state/store';
 import { formatNumber, radius } from './theme';
 
@@ -40,6 +57,18 @@ export function GoalBanner() {
           </View>
         )}
       </View>
+      {!done && focusPoint(goal.metric, game) ? (
+        <Pressable
+          style={styles.show}
+          onPress={() => {
+            const p = focusPoint(goal.metric, game);
+            if (p) MAP_VIEW.focus(p.x, p.y - 40);
+          }}
+          accessibilityLabel="Montrer sur la carte"
+        >
+          <Text style={styles.showText}>👁 Voir</Text>
+        </Pressable>
+      ) : null}
     </Pressable>
   );
 }
@@ -49,7 +78,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    width: 230,
+    width: 250,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -73,5 +102,7 @@ const styles = StyleSheet.create({
   },
   fill: { height: '100%', backgroundColor: '#FFD86B' },
   count: { color: '#FFD86B', fontSize: 10, fontWeight: '800' },
+  show: { backgroundColor: '#C9A25A', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3 },
+  showText: { color: '#2B1A0E', fontWeight: '900', fontSize: 11 },
   claim: { color: '#FFF', fontWeight: '900', fontSize: 11 },
 });

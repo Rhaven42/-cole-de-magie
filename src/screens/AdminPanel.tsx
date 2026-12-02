@@ -4,7 +4,7 @@ import { COURSE_IDS } from '../data/courses';
 import { ADMIN_CODE, applyTuning, DEFAULTS, PARAMS, paramValue } from '../data/tuning';
 import { buyCourse, buyExam, catchUp, courseCost, examCost, spawnStudent } from '../engine';
 import { HOUSE_CUP } from '../data/houses';
-import { loadTuning, writeTuning } from '../state/persistence';
+import { loadAdminCode, loadTuning, writeAdminCode, writeTuning } from '../state/persistence';
 import { useGame } from '../state/store';
 import {
   countEdits,
@@ -30,8 +30,12 @@ export function AdminPanel() {
   const [tab, setTab] = useState<Tab>('cheats');
   const [over, setOver] = useState<Record<string, number>>({});
   const [msg, setMsg] = useState('');
+  const [adminCode, setAdminCode] = useState(ADMIN_CODE);
   useEffect(() => {
-    if (open) loadTuning().then(setOver);
+    if (open) {
+      loadTuning().then(setOver);
+      loadAdminCode().then((c) => setAdminCode(c ?? ADMIN_CODE));
+    }
   }, [open]);
   if (!open) return null;
   const close = () => store.openPanel(null);
@@ -64,7 +68,7 @@ export function AdminPanel() {
               keyboardType="number-pad"
               style={styles.input}
               onSubmitEditing={() => {
-                if (code === ADMIN_CODE) {
+                if (code === adminCode) {
                   unlocked = true;
                   setOk(true);
                 } else flash('Code incorrect');
@@ -73,7 +77,7 @@ export function AdminPanel() {
             <Btn
               label="Entrer"
               onPress={() => {
-                if (code === ADMIN_CODE) {
+                if (code === adminCode) {
                   unlocked = true;
                   setOk(true);
                 } else flash('Code incorrect');
@@ -124,6 +128,36 @@ function Btn({ label, onPress, color }: { label: string; onPress: () => void; co
   );
 }
 
+/** Changer le code d'accès à l'administration (enregistré sur l'appareil). */
+function CodeChanger({ flash }: { flash: (m: string) => void }) {
+  const [code, setCode] = useState('');
+  return (
+    <View style={styles.row}>
+      <TextInput
+        value={code}
+        onChangeText={setCode}
+        placeholder="🔑 Nouveau code d’accès"
+        placeholderTextColor="#998"
+        keyboardType="number-pad"
+        style={[styles.input, { flex: 1, marginBottom: 0 }]}
+      />
+      <Btn
+        color="#8A5A2B"
+        label="Changer"
+        onPress={() => {
+          if (code.length < 4) {
+            flash('Au moins 4 chiffres');
+            return;
+          }
+          writeAdminCode(code);
+          setCode('');
+          flash('Nouveau code enregistré');
+        }}
+      />
+    </View>
+  );
+}
+
 function Cheats({ flash }: { flash: (m: string) => void }) {
   const store = useGame.getState();
   const act =
@@ -134,6 +168,7 @@ function Cheats({ flash }: { flash: (m: string) => void }) {
     };
   return (
     <ScrollView contentContainerStyle={styles.body}>
+      <CodeChanger flash={flash} />
       <Text style={styles.h}>Monnaies</Text>
       <View style={styles.row}>
         {[1e3, 1e6, 1e9].map((n) => (

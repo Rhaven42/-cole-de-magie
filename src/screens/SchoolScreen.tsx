@@ -106,6 +106,10 @@ function bindMapView(v: { scale: Shared; tx: Shared; ty: Shared }, W: number, H:
     x: (W / 2 - v.tx.value) / v.scale.value,
     y: (H / 2 - v.ty.value) / v.scale.value,
   });
+  MAP_VIEW.focus = (mx, my) => {
+    v.tx.value = withTiming(W / 2 - mx * v.scale.value, { duration: 400 });
+    v.ty.value = withTiming(H / 2 - my * v.scale.value, { duration: 400 });
+  };
 }
 
 function placeStudents(game: GameState): Placed[] {
