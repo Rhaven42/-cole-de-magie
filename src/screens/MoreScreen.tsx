@@ -5,7 +5,7 @@ import { careerSprite } from '../ui/GraduateParade';
 import { RELIC_SETS, RELICS } from '../data/collection';
 import { ENVIRONMENTS, PRESTIGE } from '../data/environments';
 import { EVENTS } from '../data/events';
-import { CAREER_IDS, CAREERS } from '../data/progression';
+import { CAREER_BONUS, CAREER_IDS, CAREERS, type CareerId } from '../data/progression';
 import {
   bottleneck,
   canPrestige,
@@ -187,6 +187,22 @@ function Collection() {
   );
 }
 
+/** « +6 % 💰 Potions, Botanique » : bonus permanent apporté par un métier. */
+function careerBonusLabel(id: CareerId, n: number): string {
+  const def = CAREERS[id];
+  if (def.all) {
+    const pct = Math.round(
+      Math.min(CAREER_BONUS.maxProfessor, n * CAREER_BONUS.perProfessor) * 100,
+    );
+    return t('alumni.bonusAll', { p: pct });
+  }
+  const pct = Math.round(n * CAREER_BONUS.perAlumnus * 100);
+  return t('alumni.bonus', {
+    p: pct,
+    c: def.courses.map((c) => t(`course.${c}`)).join(', '),
+  });
+}
+
 function Alumni() {
   useTick();
   const game = useGame((s) => s.game);
@@ -194,6 +210,7 @@ function Alumni() {
     <View style={{ gap: space.md }}>
       <Title>🎓 {t('alumni.title')}</Title>
       <Text style={styles.sub}>{t('alumni.intro')}</Text>
+      <Text style={styles.sub}>{t('alumni.intro2')}</Text>
       <View style={styles.card}>
         <Text style={styles.h}>
           {t('alumni.donations', { n: formatNumber(donationsPerMin(game)) })}
@@ -211,9 +228,10 @@ function Alumni() {
               />
             ) : null}
             <Text style={{ fontSize: 20 }}>{CAREERS[id].icon}</Text>
-            <Text style={[styles.rowLabel, { flex: 1, width: undefined }]}>
-              {t(`career.${id}`)}
-            </Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowLabel}>{t(`career.${id}`)}</Text>
+              <Text style={styles.sub}>{careerBonusLabel(id, game.careers[id] ?? 0)}</Text>
+            </View>
             <Text style={styles.rowVal}>{game.careers[id] ?? 0}</Text>
           </View>
         ))}

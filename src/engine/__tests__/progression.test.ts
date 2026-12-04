@@ -6,7 +6,7 @@ import {
   donationsPerMin,
   handleDonations,
 } from '../progression';
-import { courseReward, serviceTime } from '../modifiers';
+import { careerCoinMult, courseReward, serviceTime } from '../modifiers';
 import { addStudent, quietGame, run } from './helpers';
 import { tick } from '../tick';
 import type { GameEvent } from '../types';
@@ -65,6 +65,43 @@ describe('années, diplômes et métiers', () => {
     const g = quietGame();
     expect(chooseCareer(addStudent(g, { passedBy: { botany: 5, history: 2 } }))).toBe('herbalist');
     expect(chooseCareer(addStudent(g, { passedBy: {} }))).toBeDefined();
+  });
+
+  it('métiers hybrides et Professeur·e', () => {
+    const g = quietGame();
+    const pick = (passedBy: Record<string, number>) => chooseCareer(addStudent(g, { passedBy }));
+    expect(pick({ flying: 4, defense: 3 })).toBe('dragonTamer');
+    expect(pick({ potions: 2, botany: 3 })).toBe('healer');
+    expect(pick({ astronomy: 6, divination: 2 })).toBe('starCartographer');
+    const all = Object.fromEntries(
+      [
+        'potions',
+        'botany',
+        'history',
+        'charms',
+        'astronomy',
+        'flying',
+        'divination',
+        'duel',
+        'transfiguration',
+      ].map((c) => [c, 1]),
+    );
+    expect(pick(all)).toBe('professor');
+    for (const id of Object.keys(CAREERS))
+      expect(CAREERS[id as keyof typeof CAREERS].icon).toBeTruthy();
+  });
+
+  it('chaque métier formé rend ses matières plus rentables (plafonné)', () => {
+    const g = quietGame();
+    expect(careerCoinMult(g, 'potions')).toBe(1);
+    g.careers.alchemist = 3;
+    g.careers.healer = 2;
+    expect(careerCoinMult(g, 'potions')).toBeCloseTo(1.1);
+    expect(careerCoinMult(g, 'botany')).toBeCloseTo(1.04);
+    g.careers.alchemist = 500;
+    expect(careerCoinMult(g, 'potions')).toBeCloseTo(2);
+    g.careers.professor = 10;
+    expect(careerCoinMult(g, 'duel')).toBeCloseTo(1.1);
   });
 
   it('les anciens élèves envoient des dons', () => {

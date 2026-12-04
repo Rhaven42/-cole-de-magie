@@ -1,7 +1,7 @@
 import { PROF_UPGRADE } from '../data/professors';
 import type { CourseId } from '../data/courses';
 import { propDef } from '../data/roomProps';
-import { ENROLLMENT, RULES, YEARS } from '../data/progression';
+import { CAREER_BONUS, CAREER_IDS, CAREERS, ENROLLMENT, RULES, YEARS } from '../data/progression';
 import { COURSES } from '../data/courses';
 import { ECONOMY, NEEDS, POPULATION } from '../data/economy';
 import { applyTime, comfortReduction } from '../data/formulas';
@@ -146,6 +146,19 @@ export function propCoinMult(st: Station): number {
   return 1 + st.props.reduce((a, id) => a + (propDef(st.courseId!, id)?.coinBonus ?? 0), 0);
 }
 
+/** Bonus permanent des métiers sur une matière (multiplicateur de pièces). */
+export function careerCoinMult(state: GameState, course: CourseId): number {
+  let linked = 0;
+  for (const id of CAREER_IDS)
+    if (CAREERS[id].courses.includes(course)) linked += state.careers[id] ?? 0;
+  const prof = (state.careers.professor ?? 0) * CAREER_BONUS.perProfessor;
+  return (
+    1 +
+    Math.min(CAREER_BONUS.maxPerCourse, linked * CAREER_BONUS.perAlumnus) +
+    Math.min(CAREER_BONUS.maxProfessor, prof)
+  );
+}
+
 export function courseReward(
   st: Station,
   s: Pick<Student, 'house' | 'mood'> & { year?: number; star?: boolean },
@@ -162,6 +175,7 @@ export function courseReward(
   if ((s.year ?? 1) >= YEARS.max) r *= YEARS.advanced.rewardMult;
   if (state) {
     r *= metaMult(state);
+    if (st.courseId) r *= careerCoinMult(state, st.courseId);
     const stars = state.events.some((e) => e.id === 'shootingStars' && e.until > state.time);
     if (stars && (st.courseId === 'astronomy' || st.courseId === 'divination'))
       r *= EVENT_RULES.shootingStarsMult;

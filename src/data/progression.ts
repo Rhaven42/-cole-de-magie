@@ -62,34 +62,91 @@ export type CareerId =
   | 'skyCourier'
   | 'oracle'
   | 'shapeshifter'
-  | 'duelist';
+  | 'duelist'
+  | 'dragonTamer'
+  | 'healer'
+  | 'wandmaker'
+  | 'astromancer'
+  | 'curseBreaker'
+  | 'magizoologist'
+  | 'professor';
 
 export interface CareerDef {
   id: CareerId;
   icon: string;
-  /** Matière qui oriente vers ce métier. */
-  course: CourseId;
+  /** Matière(s) qui orientent vers ce métier (et qu'il rend plus rentables). */
+  courses: CourseId[];
+  /** Métier « toutes matières » (Professeur·e) : bonus sur tous les cours. */
+  all?: boolean;
   /** Dons envoyés à l'école par chaque ancien élève exerçant ce métier (Éclats/min). */
   donationPerMin: number;
 }
 
+/** Bonus permanent : chaque diplômé·e d'un métier rend ses matières plus rentables. */
+export const CAREER_BONUS = {
+  /** +2 % de pièces par ancien élève sur chaque matière liée… */
+  perAlumnus: 0.02,
+  /** … plafonné à +100 % par matière. */
+  maxPerCourse: 1,
+  /** Professeur·e : +1 % sur toutes les matières (plafond +50 %). */
+  perProfessor: 0.01,
+  maxProfessor: 0.5,
+  /** Hybride : la 2e matière doit compter au moins ce ratio de la 1re. */
+  hybridRatio: 0.5,
+  /** Professeur·e : nombre de matières différentes suivies. */
+  professorCourses: 9,
+} as const;
+
 /** Métiers originaux des diplômé·es. */
 export const CAREERS: Record<CareerId, CareerDef> = {
-  guardian: { id: 'guardian', icon: '🛡️', course: 'defense', donationPerMin: 6 },
-  alchemist: { id: 'alchemist', icon: '⚗️', course: 'potions', donationPerMin: 2 },
-  herbalist: { id: 'herbalist', icon: '🌿', course: 'botany', donationPerMin: 2 },
-  archivist: { id: 'archivist', icon: '📚', course: 'history', donationPerMin: 2.5 },
-  enchanter: { id: 'enchanter', icon: '✨', course: 'charms', donationPerMin: 3 },
+  guardian: { id: 'guardian', icon: '🛡️', courses: ['defense'], donationPerMin: 6 },
+  alchemist: { id: 'alchemist', icon: '⚗️', courses: ['potions'], donationPerMin: 2 },
+  herbalist: { id: 'herbalist', icon: '🌿', courses: ['botany'], donationPerMin: 2 },
+  archivist: { id: 'archivist', icon: '📚', courses: ['history'], donationPerMin: 2.5 },
+  enchanter: { id: 'enchanter', icon: '✨', courses: ['charms'], donationPerMin: 3 },
   starCartographer: {
     id: 'starCartographer',
     icon: '🔭',
-    course: 'astronomy',
+    courses: ['astronomy'],
     donationPerMin: 3.5,
   },
-  skyCourier: { id: 'skyCourier', icon: '🧹', course: 'flying', donationPerMin: 4 },
-  oracle: { id: 'oracle', icon: '🔮', course: 'divination', donationPerMin: 4.5 },
-  shapeshifter: { id: 'shapeshifter', icon: '🐇', course: 'transfiguration', donationPerMin: 5 },
-  duelist: { id: 'duelist', icon: '⚔️', course: 'duel', donationPerMin: 4.8 },
+  skyCourier: { id: 'skyCourier', icon: '🧹', courses: ['flying'], donationPerMin: 4 },
+  oracle: { id: 'oracle', icon: '🔮', courses: ['divination'], donationPerMin: 4.5 },
+  shapeshifter: {
+    id: 'shapeshifter',
+    icon: '🐇',
+    courses: ['transfiguration'],
+    donationPerMin: 5,
+  },
+  duelist: { id: 'duelist', icon: '⚔️', courses: ['duel'], donationPerMin: 4.8 },
+  // Métiers hybrides : les deux matières les plus suivies.
+  dragonTamer: {
+    id: 'dragonTamer',
+    icon: '🐉',
+    courses: ['flying', 'defense'],
+    donationPerMin: 7,
+  },
+  healer: { id: 'healer', icon: '🧪', courses: ['potions', 'botany'], donationPerMin: 3 },
+  wandmaker: { id: 'wandmaker', icon: '🪄', courses: ['charms', 'history'], donationPerMin: 4 },
+  astromancer: {
+    id: 'astromancer',
+    icon: '🌙',
+    courses: ['astronomy', 'divination'],
+    donationPerMin: 5,
+  },
+  curseBreaker: {
+    id: 'curseBreaker',
+    icon: '🗝️',
+    courses: ['duel', 'charms'],
+    donationPerMin: 5.5,
+  },
+  magizoologist: {
+    id: 'magizoologist',
+    icon: '🦉',
+    courses: ['transfiguration', 'botany'],
+    donationPerMin: 5.5,
+  },
+  professor: { id: 'professor', icon: '🎓', courses: [], all: true, donationPerMin: 10 },
 };
 
 export const CAREER_IDS = Object.keys(CAREERS) as CareerId[];

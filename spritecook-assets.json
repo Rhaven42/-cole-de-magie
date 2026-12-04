@@ -639,6 +639,13 @@
       "slices": [
         "career-<métier>-<0|1>"
       ]
+    },
+    {
+      "asset_id": "066e46ee-2139-4573-a0c0-f4bc75ebf813",
+      "label": "métiers rares (hybrides + Professeur·e), version raw ; -0 garçon, -1 fille",
+      "slices": [
+        "career-<métier>-<0|1>"
+      ]
     }
   ],
   "notes": "Planches découpées localement dans src/assets/sprites/. Les variantes *-unsorted.png sont des versions désaturées (élèves pas encore répartis). Les sprites teacherDeskM* sont des miroirs (bureau tourné vers les élèves). Ancienne planche tier-3 dorée (54244606…) remplacée. Index régénéré par `npm run assets`.",

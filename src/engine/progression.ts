@@ -1,4 +1,13 @@
-import { CAREER_IDS, CAREERS, GRADES, GRADUATION, YEARS, type CareerId } from '../data/progression';
+import {
+  CAREER_BONUS,
+  CAREER_IDS,
+  CAREERS,
+  GRADES,
+  GRADUATION,
+  YEARS,
+  type CareerId,
+} from '../data/progression';
+import { COURSE_IDS, type CourseId } from '../data/courses';
 import { POPULATION } from '../data/economy';
 import { grantRelic } from './meta';
 import { random } from './rng';
@@ -9,18 +18,31 @@ export function coursesForYear(year: number): number {
   return YEARS.coursesPerYear[Math.min(year, YEARS.max) - 1];
 }
 
-/** Métier : la matière la plus validée (égalité → la plus prestigieuse). */
+/**
+ * Métier :
+ * - Professeur·e si l'élève a suivi presque toutes les matières ;
+ * - métier hybride si ses deux matières favorites forment une paire connue ;
+ * - sinon le métier de sa matière la plus validée (égalité → la plus prestigieuse).
+ */
 export function chooseCareer(s: Student): CareerId {
-  let best: CareerId = 'alchemist';
-  let bestN = -1;
-  for (const id of CAREER_IDS) {
-    const n = s.passedBy[CAREERS[id].course] ?? 0;
-    if (n >= bestN) {
-      best = id;
-      bestN = n;
-    }
+  if (distinctCourses(s) >= CAREER_BONUS.professorCourses) return 'professor';
+  const ranked = (Object.entries(s.passedBy) as [CourseId, number | undefined][])
+    .map(([c, n]) => [c, n ?? 0] as const)
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1] || COURSE_IDS.indexOf(b[0]) - COURSE_IDS.indexOf(a[0]));
+  if (ranked.length >= 2 && ranked[1][1] >= ranked[0][1] * CAREER_BONUS.hybridRatio) {
+    const pair = [ranked[0][0], ranked[1][0]];
+    const hybrid = CAREER_IDS.find(
+      (id) =>
+        CAREERS[id].courses.length === 2 && pair.every((c) => CAREERS[id].courses.includes(c)),
+    );
+    if (hybrid) return hybrid;
   }
-  return best;
+  const top = ranked[0]?.[0];
+  return (
+    CAREER_IDS.find((id) => CAREERS[id].courses.length === 1 && CAREERS[id].courses[0] === top) ??
+    'alchemist'
+  );
 }
 
 /** Après un cours validé : passage d'année ou diplôme. Renvoie true si l'élève a quitté l'école. */
