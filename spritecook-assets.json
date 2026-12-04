@@ -653,6 +653,30 @@
       "slices": [
         "mentor"
       ]
+    },
+    {
+      "asset_id": "f52d2d5f-8ddc-46fb-8f3d-7bd13b19f51c",
+      "label": "objets à placer 1 (4 orientations : -se/-nw générés, -sw/-ne miroirs)",
+      "slices": [
+        "archeFleurie",
+        "chariotLivres",
+        "epouvantail",
+        "kiosquePotions",
+        "pierreRunes",
+        "fontaineDragon"
+      ]
+    },
+    {
+      "asset_id": "75bdf3e0-b1a4-4fa5-a66a-95a88e1b399c",
+      "label": "objets à placer 2 (4 orientations : -se/-nw générés, -sw/-ne miroirs)",
+      "slices": [
+        "cabaneBalais",
+        "longueVue",
+        "posteHiboux",
+        "cristalGeant",
+        "chaudronFeu",
+        "chariotBonbons"
+      ]
     }
   ],
   "notes": "Planches découpées localement dans src/assets/sprites/. Les variantes *-unsorted.png sont des versions désaturées (élèves pas encore répartis). Les sprites teacherDeskM* sont des miroirs (bureau tourné vers les élèves). Ancienne planche tier-3 dorée (54244606…) remplacée. Index régénéré par `npm run assets`.",

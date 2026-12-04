@@ -426,6 +426,10 @@ function Tool({
   );
 }
 
+/** Filtre « objets orientables » : -se (face), -sw, -ne, -nw (dos). */
+const NEW_TAG = '✨';
+const ORIENTED = /-(se|sw|ne|nw)$/;
+
 /** Liste de tous les objets existants (sprites du jeu). */
 function Catalog({
   open,
@@ -440,7 +444,9 @@ function Catalog({
   const names = useMemo(
     () =>
       (Object.keys(SPRITES) as SpriteName[])
-        .filter((n) => !q || n.toLowerCase().includes(q.toLowerCase()))
+        .filter((n) =>
+          q === NEW_TAG ? ORIENTED.test(n) : !q || n.toLowerCase().includes(q.toLowerCase()),
+        )
         .sort(),
     [q],
   );
@@ -464,6 +470,7 @@ function Catalog({
         <View style={styles.chips}>
           {[
             ['', 'Tous'],
+            [NEW_TAG, '✨ Objets 4 sens'],
             ['Fond', '🧱 Mur du fond'],
             ['Gauche', '🧱 Mur de gauche'],
           ].map(([v, l]) => (
