@@ -1,4 +1,5 @@
 import { annexCost, payShops, shopsIncomePerSec, upgradeAnnex, wingBonus } from '../annexes';
+import { ANNEXES } from '../../data/annexes';
 import { buyCourse } from '../actions';
 import { arrivalInterval } from '../modifiers';
 import { createGame } from '../state';
@@ -10,7 +11,7 @@ describe('annexes : boutiques et ailes', () => {
     expect(annexCost(g, 'baguettes')).toBeNull(); // une seule salle
     g.coins = 1e9;
     buyCourse(g, 'botany');
-    expect(annexCost(g, 'baguettes')).toBe(600);
+    expect(annexCost(g, 'baguettes')).toBe(ANNEXES.find((a) => a.id === 'baguettes')!.cost);
     expect(upgradeAnnex(g, 'baguettes')).toBe(true);
     for (let i = 0; i < 10; i++) spawnStudent(g, []);
     expect(shopsIncomePerSec(g)).toBeGreaterThan(0);

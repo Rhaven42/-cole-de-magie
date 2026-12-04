@@ -11,7 +11,8 @@ import type { GameEvent, GameState, Station } from './types';
 
 export function storageCap(st: Station): number {
   if (st.kind !== 'course') return 0;
-  return Math.round(COURSES[st.courseId!].reward * (STORAGE.base + STORAGE.perLevel * st.level));
+  const perSeat = STORAGE.perSeat + STORAGE.perLevel * st.level;
+  return Math.round(COURSES[st.courseId!].reward * (STORAGE.base + st.seats.length * perSeat));
 }
 
 /** Dépose des Éclats dans le coffre de la salle (plafonné). Renvoie le montant réellement stocké. */

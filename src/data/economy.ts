@@ -15,7 +15,7 @@ export const ECONOMY = {
     timePerLevel: 0.012,
     failPerLevel: 0.002,
     /** Bonus d'Éclats par niveau de place (places de cours uniquement). */
-    coinPerLevel: 0.04,
+    coinPerLevel: 0.03,
   },
   /** Évolution visuelle des objets : niveau à partir duquel l'objet change d'aspect. */
   seatTiers: { improved: 20, legendary: 40 },

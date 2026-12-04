@@ -25,4 +25,8 @@ export const MANAGERS: Record<CourseId, string> = {
 };
 
 /** Coffre de salle : Éclats non récoltés. Capacité = récompense × (base + perLevel × niveau). */
-export const STORAGE = { base: 15, perLevel: 5 };
+/**
+ * Coffre d'une salle (en nombre de cours payés) : base + places × (perSeat + perLevel × niveau).
+ * Une grande salle bien améliorée garde ~8 min de gains avant d'être pleine.
+ */
+export const STORAGE = { base: 10, perSeat: 4, perLevel: 0.8 };

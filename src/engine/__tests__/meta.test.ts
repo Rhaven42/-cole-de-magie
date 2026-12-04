@@ -41,6 +41,17 @@ describe('coffres et récolte', () => {
     expect(collectAll(g)).toBe(10);
   });
 
+  it('le coffre grandit avec les places et le niveau de la salle', () => {
+    const g = createGame();
+    const st = g.stations['course-potions'];
+    const small = storageCap(st);
+    st.seats.push({ ...st.seats[0], occupant: null });
+    const more = storageCap(st);
+    expect(more).toBeGreaterThan(small);
+    st.level += 5;
+    expect(storageCap(st)).toBeGreaterThan(more);
+  });
+
   it('un manager accélère la salle mais ne récolte plus à la place du joueur', () => {
     const g = quietGame();
     const id = 'course-potions';
