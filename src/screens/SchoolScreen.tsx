@@ -66,6 +66,7 @@ import { GraduateParade } from '../ui/GraduateParade';
 import { ANNEXES } from '../data/annexes';
 import { SurpriseBubble, surprisePoint } from '../ui/SurpriseBubble';
 import { GoalBanner } from '../ui/GoalBanner';
+import { Tutorial } from '../ui/Tutorial';
 import {
   DecorEditorBar,
   editorDragEnd,
@@ -79,11 +80,11 @@ import { Professor } from '../ui/Professor';
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 1.8;
-const MAX_QUEUE_SHOWN = 16;
+const MAX_QUEUE_SHOWN = 20;
 /** Diamètre de la bulle de récolte au-dessus des salles. */
 const COFFER = 40;
 /** Nombre max d'élèves dessinés (la simulation, elle, gère tout le monde). */
-const MAX_AGENTS = 60;
+const MAX_AGENTS = 120;
 
 interface Placed {
   id: number;
@@ -745,6 +746,7 @@ export function SchoolScreen() {
       </Pressable>
       {editing ? null : <AdOffer />}
       {editing ? null : <GoalBanner />}
+      {editing ? null : <Tutorial />}
       <DecorEditorBar />
     </View>
   );

@@ -10,6 +10,8 @@ import {
   upgradeSpeed,
   claimAd,
   claimGoal,
+  tutorialCollected,
+  TUTORIAL_DONE,
   learnTalent,
   upgradeAnnex,
   claimProfQuest,
@@ -137,6 +139,7 @@ interface Store {
   upgradeSpeed(id: string): boolean;
   claimAd(): boolean;
   claimGoal(): boolean;
+  setTutorial(step: number): void;
   /** Diplômé·es qui quittent l'école dans leur tenue de métier (visuel). */
   parade: { key: number; career: CareerId; variant: number; born: number }[];
   /** Cérémonie de fin de saison de la Coupe à afficher. */
@@ -338,6 +341,7 @@ export const useGame = create<Store>((set, get) => {
     collect: (id) => {
       const n = collect(get().game, id);
       if (n > 0) {
+        tutorialCollected(get().game);
         if (get().haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         set((s) => ({
           floaters: [
@@ -351,6 +355,7 @@ export const useGame = create<Store>((set, get) => {
     },
     collectAll: () => {
       const n = collectAll(get().game);
+      if (n > 0) tutorialCollected(get().game);
       if (n > 0) set((s) => ({ rev: s.rev + 1 }));
       return n;
     },
@@ -397,7 +402,9 @@ export const useGame = create<Store>((set, get) => {
         set({ ready: true });
       }
       const g = get().game;
-      if (canClaimDaily(g, dayNumber(Date.now()))) set({ dailyOpen: true, dailyAvailable: true });
+      // Pendant le tutoriel, le cadeau attend (l'icône 🎁 reste visible).
+      if (canClaimDaily(g, dayNumber(Date.now())))
+        set({ dailyOpen: (g.tutorial ?? TUTORIAL_DONE) >= TUTORIAL_DONE, dailyAvailable: true });
     },
 
     step() {
@@ -509,6 +516,13 @@ export const useGame = create<Store>((set, get) => {
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
     claimAd: () => purchased(claimAd(get().game)),
     claimGoal: () => purchased(claimGoal(get().game)),
+    setTutorial: (step) => {
+      const g = get().game;
+      g.tutorial = step;
+      // Tutoriel fini : on montre le cadeau du jour s'il attend.
+      const gift = step >= TUTORIAL_DONE && canClaimDaily(g, dayNumber(Date.now()));
+      set((s) => ({ rev: s.rev + 1, ...(gift ? { dailyOpen: true } : {}) }));
+    },
     parade: [],
     cupCeremony: null,
     setCupCeremony: (c) => set({ cupCeremony: c }),

@@ -25,3 +25,18 @@ describe('objectifs et succès', () => {
     expect(g.gems).toBe(gems + ACHIEVEMENT_GEMS[0] + ACHIEVEMENT_GEMS[1]);
   });
 });
+
+describe('tutoriel', () => {
+  it('avance quand on récolte, améliore puis construit', () => {
+    const { createGame, tutorialCollected, tutorialStepDone } = jest.requireActual('../index');
+    const g = createGame(1);
+    expect(g.tutorial).toBe(0);
+    g.tutorial = 2;
+    tutorialCollected(g);
+    expect(g.tutorial).toBe(3);
+    expect(tutorialStepDone(g, 3)).toBe(false);
+    g.stations['course-potions'].level = 2;
+    expect(tutorialStepDone(g, 3)).toBe(true);
+    expect(tutorialStepDone(g, 4)).toBe(false);
+  });
+});

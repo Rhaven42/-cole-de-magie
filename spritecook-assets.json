@@ -646,6 +646,13 @@
       "slices": [
         "career-<métier>-<0|1>"
       ]
+    },
+    {
+      "asset_id": "e09a4e8b-a7f1-4b1e-abb1-ca1ebe9e5ecf",
+      "label": "Maître Orvald, mentor du tutoriel (portrait)",
+      "slices": [
+        "mentor"
+      ]
     }
   ],
   "notes": "Planches découpées localement dans src/assets/sprites/. Les variantes *-unsorted.png sont des versions désaturées (élèves pas encore répartis). Les sprites teacherDeskM* sont des miroirs (bureau tourné vers les élèves). Ancienne planche tier-3 dorée (54244606…) remplacée. Index régénéré par `npm run assets`.",

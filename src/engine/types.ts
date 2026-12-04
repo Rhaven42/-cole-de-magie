@@ -197,6 +197,8 @@ export interface GameState {
   meta: Meta;
   /** Horodatage réel (ms) de la dernière sauvegarde, pour le hors-ligne. */
   lastSavedAt: number;
+  /** Étape du tutoriel (absent sur les anciennes sauvegardes = terminé). */
+  tutorial?: number;
 }
 
 export type GameEvent =

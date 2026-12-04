@@ -185,10 +185,10 @@ export const fr = {
   'alumni.intro': 'Vos diplômé·es travaillent dans tout le royaume et envoient des dons à l’école.',
   'alumni.donations': 'Dons : {n} Éclats/min',
   'alumni.count': '{n} diplômé·es',
-  'alumni.bonus': '+{p} % 💰 {c} (max +100 % par matière)',
-  'alumni.bonusAll': '+{p} % 💰 toutes les matières (max +50 %)',
+  'alumni.bonus': '+{p} % 💰 {c}',
+  'alumni.bonusAll': '+{p} % 💰 toutes les matières',
   'alumni.intro2':
-    'Chaque diplômé·e rend ses matières plus rentables, pour toujours. Les élèves qui suivent deux matières favorites ou presque toutes deviennent des métiers rares.',
+    'Chaque diplômé·e rend ses matières plus rentables, pour toujours (+2 % chacun·e, jusqu’à +100 % par matière). Les élèves qui suivent deux matières favorites ou presque toutes deviennent des métiers rares.',
   'alumni.recent': 'Derniers diplômes',
   'alumni.none': 'Aucun diplômé pour l’instant. Il faut terminer les 7 années !',
 

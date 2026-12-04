@@ -93,6 +93,8 @@ export function createGame(seed = 1, now = 0, meta: Meta = defaultMeta()): GameS
     donationAcc: 0,
     meta,
     lastSavedAt: now,
+    // Nouvelle partie : tutoriel ; après une reconstruction, on le connaît déjà.
+    tutorial: meta.prestige > 0 ? 99 : 0,
   };
 }
 

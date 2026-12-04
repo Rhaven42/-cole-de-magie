@@ -278,6 +278,7 @@ export const SPRITES = {
   magicTree: { src: require('./sprites/magicTree.png'), w: 229, h: 301 },
   magicTreeBare: { src: require('./sprites/magicTreeBare.png'), w: 228, h: 300 },
   malleLit: { src: require('./sprites/malleLit.png'), w: 196, h: 207 },
+  mentor: { src: require('./sprites/mentor.png'), w: 189, h: 240 },
   meubleApothicaire: { src: require('./sprites/meubleApothicaire.png'), w: 188, h: 266 },
   miroirFond: { src: require('./sprites/miroirFond.png'), w: 151, h: 271 },
   miroirGauche: { src: require('./sprites/miroirGauche.png'), w: 151, h: 271 },
