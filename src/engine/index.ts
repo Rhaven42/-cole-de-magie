@@ -17,3 +17,4 @@ export * from './quests';
 export * from './annexes';
 export * from './talents';
 export * from './tutorial';
+export * from './zones';

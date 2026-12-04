@@ -165,6 +165,60 @@ export const COURSE_PROPS: Record<CourseId, RoomPropDef[]> = {
     ['chainedCrate', 'Caisse enchaînée', 30],
     ['armorStand', 'Armure enchantée', 24],
   ),
+  runes: set(
+    'runes',
+    ['runeTablet', 'Tablette runique', 30],
+    ['runePillar', 'Pilier gravé', 20],
+    ['scrollTable', 'Table de déchiffrage', 34],
+  ),
+  creatures: set(
+    'creatures',
+    ['cageFees', 'Cage des fées', 26],
+    ['coussinsHibou', 'Coussins douillets', 30],
+    ['creatureJars', 'Bocaux de friandises', 32],
+  ),
+  music: set(
+    'music',
+    ['harpeFond', 'Harpe enchantée', 30],
+    ['pianoFond', 'Piano qui joue seul', 40],
+    ['orgueFond', 'Orgue des sorts', 40],
+  ),
+  starAlchemy: set(
+    'starAlchemy',
+    ['etabliAlchimie', 'Établi d’alchimie', 36],
+    ['globeEtoiles', 'Globe des étoiles', 26],
+    ['orrery', 'Planétaire de laiton', 30],
+  ),
+  illusions: set(
+    'illusions',
+    ['mistMirror', 'Miroir de brume', 26],
+    ['miroirFond', 'Grand miroir', 26],
+    ['cardTable', 'Table des tours', 30],
+  ),
+  crystals: set(
+    'crystals',
+    ['etagereCristauxFond', 'Étagère de cristaux', 32],
+    ['lustreCristal', 'Lustre de cristal', 30],
+    ['diamond', 'Cristal-cœur', 22],
+  ),
+  carnivorous: set(
+    'carnivorous',
+    ['snapPlant', 'Plante affamée', 30],
+    ['planteMagiqueFond', 'Liane géante', 32],
+    ['glowCloche', 'Cloche de quarantaine', 26],
+  ),
+  weather: set(
+    'weather',
+    ['windSock', 'Manche à air', 24],
+    ['hourglass', 'Sablier des saisons', 22],
+    ['skyLanterns', 'Lanternes à nuages', 30],
+  ),
+  pyromancy: set(
+    'pyromancy',
+    ['brasero', 'Brasero', 26],
+    ['craneDragon', 'Crâne de dragon', 34],
+    ['grandFire', 'Âtre des flammes vives', 40],
+  ),
 };
 
 export function propDef(courseId: CourseId, propId: string): RoomPropDef | undefined {

@@ -23,6 +23,15 @@ export const SURPRISES: Record<CourseId, { icon: string; text: string }> = {
   duel: { icon: '⚔️', text: 'Un duel improvisé !' },
   transfiguration: { icon: '🐸', text: 'Un crapaud s’échappe !' },
   defense: { icon: '👻', text: 'Un épouvantard surgit !' },
+  runes: { icon: '🔯', text: 'Une rune s’illumine !' },
+  creatures: { icon: '🥚', text: 'Un œuf éclot !' },
+  music: { icon: '🎵', text: 'Un violon joue tout seul !' },
+  starAlchemy: { icon: '🌟', text: 'Une étoile s’échappe de l’alambic !' },
+  illusions: { icon: '🃏', text: 'Un double apparaît !' },
+  crystals: { icon: '💎', text: 'Un cristal chante !' },
+  carnivorous: { icon: '🦷', text: 'Une plante mord !' },
+  weather: { icon: '🌩️', text: 'Un orage miniature !' },
+  pyromancy: { icon: '🔥', text: 'Une flamme danse !' },
 };
 
 /** Élèves stars : rares, ils rapportent bien plus. */

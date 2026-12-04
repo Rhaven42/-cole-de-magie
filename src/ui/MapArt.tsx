@@ -17,6 +17,7 @@ import {
   PLOTS,
   ROOM_DECOR,
   ROOM_SCALE,
+  ZONE_COLS,
 } from '../data/layout';
 import { COURSE_PROPS } from '../data/roomProps';
 import { ANNEXES } from '../data/annexes';
@@ -93,6 +94,15 @@ const RUGS: Record<string, string> = {
   duel: '#6B2E2E',
   transfiguration: '#3E5458',
   defense: '#4A2A2A',
+  runes: '#45454D',
+  creatures: '#4A5A34',
+  music: '#5A2A36',
+  starAlchemy: '#22284A',
+  illusions: '#462A56',
+  crystals: '#2A4A5A',
+  carnivorous: '#2A462A',
+  weather: '#36404E',
+  pyromancy: '#562818',
   exam: '#4A3A2A',
 };
 
@@ -1741,6 +1751,8 @@ interface Props {
   rev?: number;
   /** Annexes (boutiques, ailes) : niveau 0 = à construire. */
   annexes?: { id: string; level: number; unlocked: boolean }[];
+  /** Zones ouvertes (les autres sont sous le brouillard). */
+  zones?: number[];
 }
 
 /** Boutiques et ailes autour de l'école (transparentes tant qu'elles ne sont pas construites). */
@@ -1912,7 +1924,58 @@ function WildFront({ env }: { env: EnvDef }) {
   );
 }
 
-function MapArtBase({ rooms, plots, env: envIndex, annexes }: Props) {
+/** Cour de la Maison des Clubs : jardin et jeux des clubs. */
+function ClubsYard({ env }: { env: EnvDef }) {
+  const p = PLOTS.clubs;
+  const o = plotOrigin(p.px, p.py);
+  const at = (x: number, y: number) => iso(o.x + x, o.y + y);
+  return (
+    <G>
+      <Garden px={p.px} py={p.py} env={env} />
+      <Decor name="echiquierGeant" p={at(2.6, 2.6)} width={70} />
+      <Decor name="targets" p={at(7.6, 2.4)} width={44} />
+      <Decor name="kiosk" p={at(7.4, 7.2)} width={64} />
+      <Decor name="bannieresMaisons" p={at(2.4, 7.6)} width={56} />
+    </G>
+  );
+}
+
+/** Brouillard magique sur une zone encore fermée. */
+function ZoneFog({ zone }: { zone: number }) {
+  const cols = ZONE_COLS[zone];
+  if (!cols?.length) return null;
+  const x0 = plotOrigin(Math.min(...cols), 0).x - PLOT.gap / 2;
+  const x1 = plotOrigin(Math.max(...cols), 0).x + PLOT.size + PLOT.gap / 2;
+  const y0 = plotOrigin(0, 0).y - PLOT.gap / 2;
+  const y1 = plotOrigin(0, PLOT.rows - 1).y + PLOT.size + PLOT.gap / 2;
+  const pts = [iso(x0, y0), iso(x1, y0), iso(x1, y1), iso(x0, y1)];
+  const puffs: ReactElement[] = [];
+  let k = 0;
+  for (let y = y0 + 2; y < y1; y += 4.5)
+    for (let x = x0 + 1.5; x < x1; x += 4.5) {
+      const c = iso(x + ((k * 7) % 3) - 1, y);
+      const r = 30 + ((k * 13) % 4) * 8;
+      puffs.push(
+        <Ellipse
+          key={k++}
+          cx={c.x}
+          cy={c.y - 18}
+          rx={r}
+          ry={r * 0.55}
+          fill="#F2EEFA"
+          opacity={0.55}
+        />,
+      );
+    }
+  return (
+    <G>
+      <Polygon points={poly(pts)} fill="#D9D3EA" opacity={0.82} />
+      {puffs}
+    </G>
+  );
+}
+
+function MapArtBase({ rooms, plots, env: envIndex, annexes, zones = [1] }: Props) {
   DECOR_INDEX.clear();
   AREA_ORIGINS.clear();
   const env = ENVIRONMENTS[envIndex] ?? ENVIRONMENTS[0];
@@ -1946,7 +2009,16 @@ function MapArtBase({ rooms, plots, env: envIndex, annexes }: Props) {
         ),
     }),
   );
+  // Maison des Clubs (Zone 2) : cour fleurie avec les jeux des clubs.
+  if (zones.includes(2) && PLOTS.clubs)
+    items.push({
+      order: PLOTS.clubs.px + PLOTS.clubs.py,
+      el: <ClubsYard key="clubs" env={env} />,
+    });
   items.sort((a, b) => a.order - b.order);
+  const locked = Object.keys(ZONE_COLS)
+    .map(Number)
+    .filter((z) => !zones.includes(z));
   return (
     // overflow visible : la forêt des abords déborde du cadre de la carte.
     <Svg width={MAP_W} height={MAP_H} style={{ overflow: 'visible' }}>
@@ -1954,6 +2026,9 @@ function MapArtBase({ rooms, plots, env: envIndex, annexes }: Props) {
       <Ground env={env} />
       {items.map((x) => x.el)}
       <Landscape env={env} front />
+      {locked.map((z) => (
+        <ZoneFog key={`fog${z}`} zone={z} />
+      ))}
       <WildFront env={env} />
       <Annexes list={annexes ?? []} />
     </Svg>

@@ -38,11 +38,14 @@ export function chooseCareer(s: Student): CareerId {
     );
     if (hybrid) return hybrid;
   }
-  const top = ranked[0]?.[0];
-  return (
-    CAREER_IDS.find((id) => CAREERS[id].courses.length === 1 && CAREERS[id].courses[0] === top) ??
-    'alchemist'
-  );
+  // Matière favorite qui mène à un métier (les matières des nouvelles zones n'en ont pas toutes).
+  for (const [c] of ranked) {
+    const id = CAREER_IDS.find(
+      (k) => CAREERS[k].courses.length === 1 && CAREERS[k].courses[0] === c,
+    );
+    if (id) return id;
+  }
+  return 'alchemist';
 }
 
 /** Après un cours validé : passage d'année ou diplôme. Renvoie true si l'élève a quitté l'école. */

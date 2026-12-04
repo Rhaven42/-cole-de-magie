@@ -22,6 +22,15 @@ export const MANAGERS: Record<CourseId, string> = {
   transfiguration: 'Ambroise Changeforme',
   duel: 'Ondine Flamberge',
   defense: 'Capitaine Ysolde Fermeroc',
+  runes: 'Bertrand Gravepierre',
+  creatures: 'Lila Plumedouce',
+  music: 'Archibald Doubles-Croches',
+  starAlchemy: 'Séléna Fondétoile',
+  illusions: 'Monsieur Nimbe',
+  crystals: 'Opaline Clairverre',
+  carnivorous: 'Gustave Mâchefleur',
+  weather: 'Brise Nuageval',
+  pyromancy: 'Flammèche Ardent',
 };
 
 /** Coffre de salle : Éclats non récoltés. Capacité = récompense × (base + perLevel × niveau). */

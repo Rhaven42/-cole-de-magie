@@ -89,6 +89,69 @@ export const NAMED_PROFESSORS: Partial<Record<CourseId, ProfessorName>> = {
     trait: 'L’audace communicative',
     bio: 'Harwen a le rire facile quand un exercice dérape et le don de transformer un « je n’y arriverai jamais » en « d’accord, encore une fois ». Elle n’a peur de rien, ce qui la rend aussi entraînante qu’épuisante. Elle préfère voir un élève inventer sa propre solution plutôt que reproduire la sienne à la perfection. Son angle mort : à force de prendre la peur pour un obstacle à franchir, elle ne voit pas toujours quand un élève a surtout besoin de souffler.',
   },
+  runes: {
+    firstName: 'Ysolde',
+    lastName: 'Runeval',
+    gender: 'f',
+    trait: 'La patience de la pierre',
+    bio: 'Ysolde a passé quarante ans à déchiffrer des stèles oubliées. Elle parle peu, mais chaque mot compte, comme une rune bien gravée. Elle pardonne les erreurs lentes, jamais la précipitation.',
+  },
+  creatures: {
+    firstName: 'Gaspard',
+    lastName: 'Fenwild',
+    gender: 'm',
+    trait: 'Un cœur gros comme une étable',
+    bio: 'Gaspard parle plus volontiers aux créatures qu’aux humains, et elles le lui rendent bien. Bourru en apparence, il reste éveillé des nuits entières pour veiller un œuf fragile.',
+  },
+  music: {
+    firstName: 'Mélisande',
+    lastName: 'Corvel',
+    gender: 'f',
+    trait: 'La beauté avant la perfection',
+    bio: 'Mélisande croit qu’un sort chanté juste vaut mieux qu’un sort parfait récité sans âme. Exigeante sur l’écoute, elle s’émeut encore aux larmes quand un élève trouve sa propre mélodie.',
+  },
+  starAlchemy: {
+    firstName: 'Orion',
+    lastName: 'Valemont',
+    gender: 'm',
+    trait: 'L’audace et la précision',
+    bio: 'Jeune et brillant, Orion distille la lumière des étoiles dans ses alambics. Il adore les expériences risquées, mais note tout, toujours, au cas où l’étoile exploserait.',
+  },
+  illusions: {
+    firstName: 'Zéphyrine',
+    lastName: 'Mirroux',
+    gender: 'f',
+    trait: 'Le théâtre comme leçon',
+    bio: 'Zéphyrine ne donne jamais deux fois le même cours… ni sous le même visage. Derrière ses tours se cache une règle simple : on ne trompe bien que ceux qu’on comprend.',
+  },
+  crystals: {
+    firstName: 'Cassiel',
+    lastName: 'Ambrecœur',
+    gender: 'm',
+    trait: 'La clarté avant tout',
+    bio: 'Cassiel entend les cristaux comme d’autres entendent la musique. Calme, presque fragile, il ne hausse jamais la voix ; il attend que la classe se taise pour que le cristal chante.',
+  },
+  carnivorous: {
+    firstName: 'Hortense',
+    lastName: 'Ronceval',
+    gender: 'f',
+    trait: 'Le courage aux gants épais',
+    bio: 'Hortense a perdu deux doigts de gants et aucun élève. Elle aime ses plantes féroces et apprend à les respecter plutôt qu’à les craindre. Sa règle d’or : on ne nourrit jamais sans prévenir.',
+  },
+  weather: {
+    firstName: 'Tobias',
+    lastName: 'Grisorage',
+    gender: 'm',
+    trait: 'L’humeur changeante, le savoir solide',
+    bio: 'Tobias change d’humeur comme le ciel, mais ses leçons, elles, ne varient pas. Il fait pleuvoir quand il est triste et rit quand la foudre tombe à côté.',
+  },
+  pyromancy: {
+    firstName: 'Ignacia',
+    lastName: 'Braisel',
+    gender: 'f',
+    trait: 'Le feu maîtrisé',
+    bio: 'Ignacia a appris à éteindre avant d’apprendre à allumer. Fougueuse, elle exige pourtant un calme absolu : la flamme reflète toujours l’état de celle ou celui qui la tient.',
+  },
 };
 
 /** Petites phrases que les profs lancent à leurs élèves pendant le cours. */
@@ -127,6 +190,19 @@ export const PROF_LINES: Record<CourseId, string[]> = {
     'Bien. Suivant.',
   ],
   duel: ['Belle feinte ! Revanche ?', 'Surprends-moi.', 'Sang-froid, d’abord.'],
+  runes: ['Chaque trait a un sens.', 'Grave-la plus profond.', 'La pierre se souvient.'],
+  creatures: ['Doucement, il a peur.', 'Regarde-le dans les yeux.', 'Qui veut le nourrir ?'],
+  music: ['Écoute avant de jouer.', 'Plus d’âme, moins de bruit.', 'Ah, cette note… parfaite.'],
+  starAlchemy: ['Une goutte de lumière.', 'Pas trop chaud, l’étoile fond.', 'Notez la couleur.'],
+  illusions: ['Tu me vois ? Vraiment ?', 'Rien n’est ce qu’il semble.', 'Bravo, j’y ai cru !'],
+  crystals: ['Écoutez-le vibrer.', 'Tenez-le vers la lumière.', 'Chaque facette compte.'],
+  carnivorous: ['Gants obligatoires !', 'Elle a juste faim.', 'Ne lui tendez pas le doigt.'],
+  weather: ['Un petit nuage, pas plus.', 'Sentez le vent tourner.', 'Qui a fait pleuvoir ici ?'],
+  pyromancy: [
+    'Respire avec la flamme.',
+    'Contrôle, pas colère.',
+    'Joli brasier, maintenant éteins.',
+  ],
 };
 
 /** Amélioration des professeur·es (salle des profs). */

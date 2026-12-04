@@ -17,7 +17,10 @@ export const ISO = {
 
 /** front : profondeur de la cour d'entrée devant l'école (portail, allée, jardin). */
 /** gap : largeur des couloirs (larges, avec tapis). */
-export const PLOT = { size: 10, gap: 4, cols: 5, rows: 5, margin: 20, front: 22, top: 18 };
+export const PLOT = { size: 10, gap: 4, cols: 7, rows: 5, margin: 20, front: 22, top: 18 };
+
+/** Colonnes de parcelles de chaque zone (la Zone 1 occupe les colonnes 0 à 4). */
+export const ZONE_COLS: Record<number, number[]> = { 1: [0, 1, 2, 3, 4], 2: [5], 3: [6] };
 
 /** Échelle des aménagements intérieurs (conçus pour une salle de 8 cases). */
 export const ROOM_SCALE = PLOT.size / 8;
@@ -85,6 +88,19 @@ export const PLOTS: Record<string, PlotDef> = {
   'course-duel': { px: 2, py: 2, floor: '#7A4B3A', floorAlt: '#6C4233' },
   // Tout en haut : la Salle des Examens, au bout d'un long couloir (centrée sur un axe de couloir).
   exam: { px: 1, py: -1, shiftY: -6, spanX: 2, door: 'y', floor: '#6E6250', floorAlt: '#625746' },
+  // Zone 2 — Aile des Runes (colonne 5) : portes vers le couloir de la Zone 1.
+  'course-runes': { px: 5, py: 0, door: 'y', floor: '#5A5A62', floorAlt: '#505058' },
+  'course-creatures': { px: 5, py: 1, door: 'y', floor: '#6B7A45', floorAlt: '#606E3E' },
+  'course-music': { px: 5, py: 2, door: 'y', floor: '#7A3A48', floorAlt: '#6E3341' },
+  'course-starAlchemy': { px: 5, py: 3, door: 'y', floor: '#2E365E', floorAlt: '#283054' },
+  // Maison des Clubs : cour fleurie au bout de l'aile (coin avant droit).
+  clubs: { px: 6, py: 4, door: 'x', outdoor: true, floor: '#7FB069', floorAlt: '#75A35F' },
+  // Zone 3 — Jardins Célestes (colonne 6).
+  'course-illusions': { px: 6, py: 0, door: 'y', floor: '#5E3A72', floorAlt: '#553468' },
+  'course-crystals': { px: 6, py: 1, door: 'y', floor: '#3A6478', floorAlt: '#345A6C' },
+  'course-carnivorous': { px: 6, py: 2, door: 'y', floor: '#3E5E3A', floorAlt: '#375434' },
+  'course-weather': { px: 6, py: 3, door: 'y', floor: '#4A5666', floorAlt: '#424D5C' },
+  'course-pyromancy': { px: 5, py: 4, door: 'x', floor: '#74361F', floorAlt: '#69301B' },
   // Aile des dortoirs (colonne de droite : portes côté intérieur de l'école).
   'dorm-0': { px: 4, py: 2, door: 'y', floor: '#4A5A8C', floorAlt: '#42517F' },
   'dorm-1': { px: 4, py: 1, door: 'y', floor: '#4A5A8C', floorAlt: '#42517F' },
@@ -154,6 +170,15 @@ export const ROOM_DECOR: Record<string, DecorItem[]> = {
   transfiguration: COURSE_COMMON,
   defense: COURSE_COMMON,
   duel: COURSE_COMMON,
+  runes: COURSE_COMMON,
+  creatures: COURSE_COMMON,
+  music: COURSE_COMMON,
+  starAlchemy: COURSE_COMMON,
+  illusions: COURSE_COMMON,
+  crystals: COURSE_COMMON,
+  carnivorous: COURSE_COMMON,
+  weather: COURSE_COMMON,
+  pyromancy: COURSE_COMMON,
   dorm: [
     { sprite: 'coatStand', x: 7.4, y: 0.7, width: 24 },
     { sprite: 'planterTree', x: 0.8, y: 7.3, width: 28 },

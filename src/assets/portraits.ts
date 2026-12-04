@@ -13,6 +13,15 @@ export const PORTRAITS: Partial<Record<CourseId, ImageSourcePropType>> = {
   divination: require('./portraits/rhaven.png'),
   history: require('./portraits/morgenvar.png'),
   duel: require('./portraits/delan.png'),
+  runes: require('./portraits/ysolde.png'),
+  creatures: require('./portraits/gaspard.png'),
+  music: require('./portraits/melisande.png'),
+  starAlchemy: require('./portraits/orion.png'),
+  illusions: require('./portraits/zephyrine.png'),
+  crystals: require('./portraits/cassiel.png'),
+  carnivorous: require('./portraits/hortense.png'),
+  weather: require('./portraits/tobias.png'),
+  pyromancy: require('./portraits/ignacia.png'),
 };
 
 /** Les mêmes professeur·es, assis (repas, pause entre deux cours). Regardent en bas à gauche. */
@@ -27,6 +36,15 @@ export const PORTRAITS_SIT: Partial<Record<CourseId, ImageSourcePropType>> = {
   divination: require('./portraits/sit/rhaven.png'),
   history: require('./portraits/sit/morgenvar.png'),
   duel: require('./portraits/sit/delan.png'),
+  runes: require('./portraits/sit/ysolde.png'),
+  creatures: require('./portraits/sit/gaspard.png'),
+  music: require('./portraits/sit/melisande.png'),
+  starAlchemy: require('./portraits/sit/orion.png'),
+  illusions: require('./portraits/sit/zephyrine.png'),
+  crystals: require('./portraits/sit/cassiel.png'),
+  carnivorous: require('./portraits/sit/hortense.png'),
+  weather: require('./portraits/sit/tobias.png'),
+  pyromancy: require('./portraits/sit/ignacia.png'),
 };
 
 /** Hauteur d'un·e prof assis·e par rapport à debout. */

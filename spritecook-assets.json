@@ -677,6 +677,21 @@
         "chaudronFeu",
         "chariotBonbons"
       ]
+    },
+    {
+      "asset_id": "b9162075-ae01-4960-af6e-de858f48afa6",
+      "label": "postes des matières des Zones 2 et 3 (niveaux 1, -2, -3)",
+      "slices": [
+        "runeTable",
+        "nest",
+        "musicStand",
+        "starAlembic",
+        "magicMirror",
+        "crystalPedestal",
+        "snapPot",
+        "stormOrb",
+        "brazier"
+      ]
     }
   ],
   "notes": "Planches découpées localement dans src/assets/sprites/. Les variantes *-unsorted.png sont des versions désaturées (élèves pas encore répartis). Les sprites teacherDeskM* sont des miroirs (bureau tourné vers les élèves). Ancienne planche tier-3 dorée (54244606…) remplacée. Index régénéré par `npm run assets`.",
@@ -770,6 +785,69 @@
       "file": "portraits/harwen.png",
       "role": "Balais volants",
       "note": "source pleine résolution (raw), recadrée avec marge"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Ysolde",
+      "file": "portraits/ysolde.png",
+      "role": "Runes anciennes",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Gaspard",
+      "file": "portraits/gaspard.png",
+      "role": "Soins aux créatures",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Melisande",
+      "file": "portraits/melisande.png",
+      "role": "Musique enchantée",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Orion",
+      "file": "portraits/orion.png",
+      "role": "Alchimie stellaire",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Zephyrine",
+      "file": "portraits/zephyrine.png",
+      "role": "Illusions",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Cassiel",
+      "file": "portraits/cassiel.png",
+      "role": "Cristallomancie",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Hortense",
+      "file": "portraits/hortense.png",
+      "role": "Botanique carnivore",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Tobias",
+      "file": "portraits/tobias.png",
+      "role": "Météomancie",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
+    },
+    {
+      "asset_id": "1c016253-f4ef-4bca-a3f4-cd18cb95aa17",
+      "name": "Ignacia",
+      "file": "portraits/ignacia.png",
+      "role": "Pyromancie",
+      "note": "planche des 9 profs des Zones 2-3 (raw)"
     }
   ],
   "portraits_sit": {
@@ -787,6 +865,21 @@
       "delan",
       "tenarius",
       "harvald"
+    ]
+  },
+  "portraits_sit_zones": {
+    "asset_id": "bc788145-6e36-4511-8e76-b5d7a137ac9e",
+    "files": "portraits/sit/<nom>.png",
+    "order": [
+      "ysolde",
+      "gaspard",
+      "melisande",
+      "orion",
+      "zephyrine",
+      "cassiel",
+      "hortense",
+      "tobias",
+      "ignacia"
     ]
   }
 }

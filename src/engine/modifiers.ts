@@ -14,6 +14,7 @@ import { PRESTIGE } from '../data/environments';
 import { GEM_BONUS } from '../data/gemShop';
 import { STAR } from '../data/surprises';
 import { wingBonus } from './annexes';
+import { clubPatienceMult, zoneCoinMult } from './zones';
 import { talent } from './talents';
 import type { GameState, Station, Student } from './types';
 
@@ -115,7 +116,7 @@ export function receptionPatience(state: GameState): number {
 /** Patience (s) dans la file d'un lieu, ou null si on n'y perd pas patience. */
 export function queuePatience(state: GameState, st: Station): number | null {
   if (st.kind === 'reception') return receptionPatience(state);
-  if (st.kind === 'course') return RULES.coursePatience;
+  if (st.kind === 'course') return RULES.coursePatience * clubPatienceMult(state);
   if (st.kind === 'sorting') return POPULATION.sortingPatience + trackSum(st, 'patience');
   return null;
 }
@@ -175,7 +176,7 @@ export function courseReward(
   if ((s.year ?? 1) >= YEARS.max) r *= YEARS.advanced.rewardMult;
   if (state) {
     r *= metaMult(state);
-    if (st.courseId) r *= careerCoinMult(state, st.courseId);
+    if (st.courseId) r *= careerCoinMult(state, st.courseId) * zoneCoinMult(state, st.courseId);
     const stars = state.events.some((e) => e.id === 'shootingStars' && e.until > state.time);
     if (stars && (st.courseId === 'astronomy' || st.courseId === 'divination'))
       r *= EVENT_RULES.shootingStarsMult;

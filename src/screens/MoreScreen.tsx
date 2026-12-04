@@ -331,8 +331,9 @@ export function MoreScreen() {
       </View>
     );
   }
-  const items: { id: Page | 'daily'; icon: string; label: string }[] = [
+  const items: { id: Page | 'daily' | 'zones'; icon: string; label: string }[] = [
     { id: 'daily', icon: '🎁', label: t('more.daily') },
+    { id: 'zones', icon: '🗺️', label: 'Zones & Clubs' },
     {
       id: 'achievements',
       icon: '🏅',
@@ -357,7 +358,11 @@ export function MoreScreen() {
             key={it.id}
             style={styles.menuItem}
             onPress={() =>
-              it.id === 'daily' ? useGame.getState().setDailyOpen(true) : setPage(it.id as Page)
+              it.id === 'daily'
+                ? useGame.getState().setDailyOpen(true)
+                : it.id === 'zones'
+                  ? useGame.getState().openPanel('zones')
+                  : setPage(it.id as Page)
             }
           >
             <Text style={{ fontSize: 26 }}>{it.icon}</Text>

@@ -199,6 +199,10 @@ export interface GameState {
   lastSavedAt: number;
   /** Étape du tutoriel (absent sur les anciennes sauvegardes = terminé). */
   tutorial?: number;
+  /** Zones ouvertes et niveaux de spécialité (absent : seule la Zone 1). */
+  zones?: { unlocked: number[]; spec: Record<number, number> };
+  /** Niveaux des clubs d'élèves. */
+  clubs?: Record<string, number>;
 }
 
 export type GameEvent =

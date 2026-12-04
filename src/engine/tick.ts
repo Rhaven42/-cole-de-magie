@@ -19,6 +19,7 @@ import {
   serviceTime,
   trackSum,
 } from './modifiers';
+import { clubPatienceMult } from './zones';
 import { pick, random, randInt, weightedIndex } from './rng';
 import { bump } from './goals';
 import { updateSurprise } from './surprises';
@@ -155,7 +156,8 @@ function handlePatience(state: GameState, dt: number, events: GameEvent[]): void
     st.queue = st.queue.filter((id) => {
       const s = state.students[id];
       if (!s || s.activity.mode !== 'queue') return false;
-      if (state.time - s.activity.since <= RULES.coursePatience) return true;
+      if (state.time - s.activity.since <= RULES.coursePatience * clubPatienceMult(state))
+        return true;
       st.stats.left++;
       leaveSchool(state, s, events, 'wait');
       return false;

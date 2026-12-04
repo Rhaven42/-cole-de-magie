@@ -132,8 +132,10 @@ describe('aucun trajet ne traverse un mur', () => {
   };
   it('entre toutes les salles, et depuis les files d’attente', () => {
     const errors: string[] = [];
-    for (const a of all)
-      for (const b of all) {
+    // La Maison des Clubs est une cour (pas de file d'attente) : on n'y va pas.
+    const places = all.filter((id) => id !== 'clubs');
+    for (const a of places)
+      for (const b of places) {
         if (a === b) continue;
         const ra = rect(a);
         const rb = rect(b);

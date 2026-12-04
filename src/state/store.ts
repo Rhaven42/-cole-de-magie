@@ -10,6 +10,9 @@ import {
   upgradeSpeed,
   claimAd,
   claimGoal,
+  unlockZone,
+  upgradeSpecialty,
+  upgradeClub,
   tutorialCollected,
   TUTORIAL_DONE,
   learnTalent,
@@ -161,10 +164,13 @@ interface Store {
   harvestTree(withAd: boolean): boolean;
   buyGemItem(id: GemItemId): boolean;
   /** Fenêtres ouvertes : arbre, boutique de Diamants, administration. */
-  panel: 'tree' | 'gems' | 'admin' | null;
+  panel: 'tree' | 'gems' | 'admin' | 'zones' | null;
   /** Heure réelle (ms) du dernier tick, pour les minuteurs en temps réel. */
   clock: number;
-  openPanel(p: 'tree' | 'gems' | 'admin' | null): void;
+  openPanel(p: 'tree' | 'gems' | 'admin' | 'zones' | null): void;
+  unlockZone(zone: number): boolean;
+  upgradeSpecialty(zone: number): boolean;
+  upgradeClub(id: string): boolean;
   /** Ré-applique les réglages administrateur et redessine. */
   refresh(): void;
   /** Éditeur de décor (administration). */
@@ -558,6 +564,9 @@ export const useGame = create<Store>((set, get) => {
     panel: null,
     clock: Date.now(),
     openPanel: (p) => set({ panel: p }),
+    unlockZone: (z) => purchased(unlockZone(get().game, z)),
+    upgradeSpecialty: (z) => purchased(upgradeSpecialty(get().game, z)),
+    upgradeClub: (id) => purchased(upgradeClub(get().game, id)),
     refresh: () => set((s) => ({ rev: s.rev + 1 })),
     editor: { on: false, sel: null, placing: null },
     setEditor: (patch) => set((s) => ({ editor: { ...s.editor, ...patch } })),

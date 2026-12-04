@@ -1,8 +1,9 @@
 /* eslint-disable react-hooks/immutability -- les valeurs partagées Reanimated (zoom, position) sont faites pour être modifiées. */
 import { COURSE_IDS } from '../data/courses';
+import { ZONES } from '../data/zones';
 import { AdOffer } from '../ui/AdOffer';
 import { isMealBreak } from '../data/progression';
-import { HALL_ROWS, HALL_X0, PLOT, PLOTS } from '../data/layout';
+import { HALL_ROWS, HALL_X0, PLOT, PLOTS, ZONE_COLS } from '../data/layout';
 import { HOUSE_IDS } from '../data/houses';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated as RNAnimated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -22,6 +23,9 @@ import { DORM_PURCHASE } from '../data/stations';
 import {
   queuePatience,
   waitMood,
+  courseAvailable,
+  zoneUnlocked,
+  canUnlockZone,
   annexLevel,
   annexUnlocked,
   courseCost,
@@ -42,6 +46,7 @@ import {
   gatePoint,
   hitPlot,
   iso,
+  plotOrigin,
   MAP_H,
   MAP_W,
   roomOrigin,
@@ -235,9 +240,10 @@ function snapshot(game: GameState) {
     };
   });
   const plots: { id: string; available: boolean }[] = [];
-  for (const cid of Object.keys(COURSES)) {
+  for (const cid of Object.keys(COURSES) as CourseId[]) {
     const id = `course-${cid}`;
-    if (!game.stations[id]) plots.push({ id, available: true });
+    // Les salles des zones encore fermées restent sous le brouillard.
+    if (!game.stations[id] && courseAvailable(game, cid)) plots.push({ id, available: true });
   }
   if (!game.stations.exam) plots.push({ id: 'exam', available: true });
   // Tous les dortoirs à venir sont tracés ; seul le prochain est constructible.
@@ -249,7 +255,8 @@ function snapshot(game: GameState) {
     level: annexLevel(game, a.id),
     unlocked: annexUnlocked(game, a),
   }));
-  return { rooms, plots, env: game.meta.env, annexes };
+  const zones = ZONES.map((z) => z.id).filter((z) => zoneUnlocked(game, z));
+  return { rooms, plots, env: game.meta.env, annexes, zones };
 }
 
 function roomCenter(id: string): Pt {
@@ -361,6 +368,34 @@ function BuildSign({ id, game }: { id: string; game: GameState }) {
           +{formatNumber(COURSES[cid].reward)} 💰 / cours · Année {COURSES[cid].yearMin}+
         </Text>
       ) : null}
+    </View>
+  );
+}
+
+/** Zone (d'après la colonne de parcelle) ouverte ? */
+function plotZoneOpen(game: GameState, px: number): boolean {
+  const z = Number(
+    Object.entries(ZONE_COLS).find(([, cols]) => (cols as number[]).includes(px))?.[0] ?? 1,
+  );
+  return zoneUnlocked(game, z);
+}
+
+/** Panneau au-dessus du brouillard d'une zone fermée. */
+function ZoneSign({ zone, game }: { zone: number; game: GameState }) {
+  const def = ZONES.find((z) => z.id === zone)!;
+  const cols = ZONE_COLS[zone];
+  const o = plotOrigin(cols[0], 2);
+  const p = iso(o.x + PLOT.size / 2, o.y + PLOT.size / 2);
+  const ready = canUnlockZone(game, zone);
+  return (
+    <View pointerEvents="none" style={[styles.zoneSign, { left: p.x - 80, top: p.y - 60 }]}>
+      <Text style={styles.zoneTitle}>
+        {def.icon} Zone {zone}
+      </Text>
+      <Text style={styles.zoneName}>{def.name}</Text>
+      <Text style={[styles.zoneLock, ready && { color: '#8BE08F' }]}>
+        {ready ? '✨ Prête à ouvrir !' : '🔒 Touchez pour voir'}
+      </Text>
     </View>
   );
 }
@@ -515,6 +550,11 @@ export function SchoolScreen() {
     // 3. Salles et parcelles
     const id = hitPlot(unIso(mx, my));
     if (!id) return;
+    // Zone fermée ou Maison des Clubs : fenêtre des Zones.
+    if (id === 'clubs' || (PLOTS[id] && !plotZoneOpen(g, PLOTS[id].px))) {
+      store.openPanel('zones');
+      return;
+    }
     if (
       g.stations[id] ||
       id === 'staff' ||
@@ -647,7 +687,11 @@ export function SchoolScreen() {
               plots={stableSnap.plots}
               rev={decorRev}
               annexes={stableSnap.annexes}
+              zones={stableSnap.zones}
             />
+            {ZONES.filter((z) => !stableSnap.zones.includes(z.id)).map((z) => (
+              <ZoneSign key={`zs${z.id}`} zone={z.id} game={game} />
+            ))}
             {stableSnap.plots
               .filter((p) => p.available)
               .map((p) => (
@@ -756,6 +800,19 @@ const styles = StyleSheet.create({
   viewport: { flex: 1, overflow: 'hidden' },
   // Propriété web (react-native-web) : désactive le défilement natif au doigt.
   noTouchScroll: { touchAction: 'none' } as object,
+  zoneSign: {
+    position: 'absolute',
+    width: 160,
+    alignItems: 'center',
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: 'rgba(36,22,58,0.9)',
+    borderWidth: 2,
+    borderColor: '#C9B6FF',
+  },
+  zoneTitle: { color: '#FFE9A8', fontWeight: '900', fontSize: 13 },
+  zoneName: { color: '#FFFFFF', fontWeight: '800', fontSize: 12 },
+  zoneLock: { color: '#C9B6FF', fontSize: 10, fontWeight: '700', marginTop: 2 },
   mealBanner: {
     position: 'absolute',
     bottom: 96,

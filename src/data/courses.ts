@@ -1,4 +1,4 @@
-/** Les 9 matières (§5). Valeurs calées avec `npm run simulate` (docs/BALANCE.md). */
+/** Les matières (§5) : 10 dans la zone 1, puis celles des zones 2 et 3. Valeurs calées avec `npm run simulate` (docs/BALANCE.md). */
 export type CourseId =
   | 'potions'
   | 'botany'
@@ -9,7 +9,18 @@ export type CourseId =
   | 'divination'
   | 'duel'
   | 'transfiguration'
-  | 'defense';
+  | 'defense'
+  // Zone 2 : Aile des Runes
+  | 'runes'
+  | 'creatures'
+  | 'music'
+  | 'starAlchemy'
+  // Zone 3 : Jardins Célestes
+  | 'illusions'
+  | 'crystals'
+  | 'carnivorous'
+  | 'weather'
+  | 'pyromancy';
 
 export interface CourseDef {
   id: CourseId;
@@ -32,6 +43,8 @@ export interface CourseDef {
   xp: number;
   /** Couleur de fond de la salle dans la vue en coupe. */
   wall: string;
+  /** Zone du domaine où se trouve la salle (1 par défaut). */
+  zone?: number;
 }
 
 export const COURSES: Record<CourseId, CourseDef> = {
@@ -194,6 +207,159 @@ export const COURSES: Record<CourseId, CourseDef> = {
     hunger: 20,
     xp: 40,
     wall: '#3B2A2A',
+  },
+  runes: {
+    id: 'runes',
+    icon: '🔯',
+    seatKey: 'runeTable',
+    seats: 3,
+    duration: 80,
+    reward: 24_000,
+    yearMin: 4,
+    price: 60_000_000,
+    upgradeBase: 115_000,
+    failRate: 0.1,
+    fatigue: 22,
+    hunger: 18,
+    xp: 42,
+    wall: '#4A4A52',
+    zone: 2,
+  },
+  creatures: {
+    id: 'creatures',
+    icon: '🐾',
+    seatKey: 'nest',
+    seats: 3,
+    duration: 85,
+    reward: 52_000,
+    yearMin: 4,
+    price: 240_000_000,
+    upgradeBase: 250_000,
+    failRate: 0.1,
+    fatigue: 24,
+    hunger: 20,
+    xp: 44,
+    wall: '#4E5A36',
+    zone: 2,
+  },
+  music: {
+    id: 'music',
+    icon: '🎻',
+    seatKey: 'musicStand',
+    seats: 3,
+    duration: 90,
+    reward: 115_000,
+    yearMin: 5,
+    price: 1_000_000_000,
+    upgradeBase: 550_000,
+    failRate: 0.08,
+    fatigue: 18,
+    hunger: 18,
+    xp: 46,
+    wall: '#5E2E3A',
+    zone: 2,
+  },
+  starAlchemy: {
+    id: 'starAlchemy',
+    icon: '✴️',
+    seatKey: 'starAlembic',
+    seats: 3,
+    duration: 95,
+    reward: 250_000,
+    yearMin: 6,
+    price: 4_000_000_000,
+    upgradeBase: 1_200_000,
+    failRate: 0.12,
+    fatigue: 26,
+    hunger: 20,
+    xp: 48,
+    wall: '#232B4E',
+    zone: 2,
+  },
+  illusions: {
+    id: 'illusions',
+    icon: '🎭',
+    seatKey: 'magicMirror',
+    seats: 3,
+    duration: 100,
+    reward: 550_000,
+    yearMin: 3,
+    price: 16_000_000_000,
+    upgradeBase: 2_600_000,
+    failRate: 0.1,
+    fatigue: 20,
+    hunger: 18,
+    xp: 50,
+    wall: '#4A2E5A',
+    zone: 3,
+  },
+  crystals: {
+    id: 'crystals',
+    icon: '💠',
+    seatKey: 'crystalPedestal',
+    seats: 3,
+    duration: 105,
+    reward: 1_200_000,
+    yearMin: 4,
+    price: 64_000_000_000,
+    upgradeBase: 5_700_000,
+    failRate: 0.1,
+    fatigue: 22,
+    hunger: 20,
+    xp: 52,
+    wall: '#2E4E5E',
+    zone: 3,
+  },
+  carnivorous: {
+    id: 'carnivorous',
+    icon: '🪴',
+    seatKey: 'snapPot',
+    seats: 3,
+    duration: 110,
+    reward: 2_600_000,
+    yearMin: 5,
+    price: 256_000_000_000,
+    upgradeBase: 12_500_000,
+    failRate: 0.12,
+    fatigue: 26,
+    hunger: 22,
+    xp: 54,
+    wall: '#2E4A2E',
+    zone: 3,
+  },
+  weather: {
+    id: 'weather',
+    icon: '⛈️',
+    seatKey: 'stormOrb',
+    seats: 3,
+    duration: 115,
+    reward: 5_700_000,
+    yearMin: 6,
+    price: 1_000_000_000_000,
+    upgradeBase: 27_000_000,
+    failRate: 0.12,
+    fatigue: 28,
+    hunger: 22,
+    xp: 56,
+    wall: '#3A4452',
+    zone: 3,
+  },
+  pyromancy: {
+    id: 'pyromancy',
+    icon: '🔥',
+    seatKey: 'brazier',
+    seats: 3,
+    duration: 120,
+    reward: 12_500_000,
+    yearMin: 7,
+    price: 4_000_000_000_000,
+    upgradeBase: 60_000_000,
+    failRate: 0.14,
+    fatigue: 30,
+    hunger: 24,
+    xp: 60,
+    wall: '#5A2A1A',
+    zone: 3,
   },
 };
 

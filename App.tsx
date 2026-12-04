@@ -17,6 +17,7 @@ import { Hud } from './src/ui/Hud';
 import { OfflineModal } from './src/ui/OfflineModal';
 import { GemShop } from './src/ui/GemShop';
 import { TreePanel } from './src/ui/TreePanel';
+import { ZonesPanel } from './src/ui/ZonesPanel';
 import { AdminPanel } from './src/screens/AdminPanel';
 import { InspectionModal } from './src/ui/InspectionModal';
 import { AnnexSheet } from './src/ui/AnnexViews';
@@ -56,6 +57,7 @@ function Game() {
       <DailyModal />
       <OfflineModal />
       <TreePanel />
+      <ZonesPanel />
       <GemShop />
       <AdminPanel />
       <InspectionModal />

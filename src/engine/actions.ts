@@ -1,3 +1,4 @@
+import { courseAvailable } from './zones';
 import { PROF_UPGRADE } from '../data/professors';
 import { profLevel } from './modifiers';
 import { propDef } from '../data/roomProps';
@@ -78,6 +79,7 @@ export function dormCost(state: GameState): number | null {
 
 export function courseCost(state: GameState, id: CourseId): number | null {
   if (state.stations[`course-${id}`]) return null;
+  if (!courseAvailable(state, id)) return null;
   return COURSES[id].price;
 }
 
