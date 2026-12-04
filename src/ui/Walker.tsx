@@ -32,7 +32,7 @@ export function Walker({
   /** Émoji d'humeur (attente trop longue). */
   mood?: string;
   /** Minuteur (cours, guichet…) affiché au-dessus de la tête une fois installé. */
-  timer?: { progress: number; icon: string };
+  timer?: { progress: number; icon: string; left?: number };
   student: Student;
   anchor: Anchor;
   sleeping: boolean;
@@ -193,7 +193,7 @@ export function Walker({
       ) : null}
       {timer && arrived ? (
         <View style={styles.timer}>
-          <TimerRing progress={timer.progress} icon={timer.icon} />
+          <TimerRing progress={timer.progress} icon={timer.icon} left={timer.left} />
         </View>
       ) : null}
     </Animated.View>

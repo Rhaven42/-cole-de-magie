@@ -102,7 +102,7 @@ interface Placed {
   /** Mécontentement d'un élève qui attend trop (émoji au-dessus de la tête). */
   mood?: string;
   /** Minuteur au-dessus de la tête (guichet, Chaporacle, cours, examen). */
-  timer?: { progress: number; icon: string };
+  timer?: { progress: number; icon: string; left?: number };
 }
 
 /** Ancrage (grille absolue + salle) de chaque élève visible. */
@@ -213,7 +213,7 @@ function timerFor(st: Station, seat: Station['seats'][number]) {
             ? '🎓'
             : null;
   if (!icon) return undefined;
-  return { progress: 1 - seat.remaining / seat.total, icon };
+  return { progress: 1 - seat.remaining / seat.total, icon, left: Math.max(0, seat.remaining) };
 }
 
 function seatsOf(st: Station): Pt[] {
