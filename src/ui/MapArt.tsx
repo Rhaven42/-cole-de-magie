@@ -1768,6 +1768,150 @@ function Annexes({ list }: { list: NonNullable<Props['annexes']> }) {
   );
 }
 
+/* ─── Abords de la carte : prairie sauvage, forêt et rivière tout autour du domaine ─── */
+
+/** Largeur (cases) de la bande sauvage autour du domaine. */
+const WILD = 30;
+
+/** Pseudo-aléatoire stable (même forêt à chaque rendu). */
+function hash(n: number): number {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+interface WildItem {
+  name: SpriteName;
+  x: number;
+  y: number;
+  w: number;
+  mirror: boolean;
+}
+
+/** Forêt autour du domaine. back : bords du fond (dessinés avant le sol du domaine). */
+function wildForest(back: boolean): WildItem[] {
+  const out: WildItem[] = [];
+  const trees: SpriteName[] = ['pine', 'pine', 'oak', 'grove', 'pine', 'oak'];
+  const small: SpriteName[] = ['bush', 'rocks', 'bush', 'lavender', 'poppies'];
+  let k = 0;
+  // Bords du fond : x < 0 (le long de y) et y < 0 (le long de x).
+  // Bords de devant : x > GRID_X et y > GRID_Y.
+  const edges = back
+    ? [
+        { along: GRID_Y, at: (t: number, d: number) => [-d, t] as const },
+        { along: GRID_X, at: (t: number, d: number) => [t, -d] as const },
+      ]
+    : [
+        { along: GRID_Y, at: (t: number, d: number) => [GRID_X + d, t] as const },
+        { along: GRID_X, at: (t: number, d: number) => [t, GRID_Y + d] as const },
+      ];
+  // Rangs (distance au domaine, écart entre arbres) : près du domaine, des arbres isolés ;
+  // plus loin, des bosquets serrés (peu d'images pour beaucoup de forêt).
+  const rows = [
+    { d: 3, step: 4.2, grove: false },
+    { d: 9, step: 4.6, grove: false },
+    { d: 16, step: 7, grove: true },
+    { d: 24, step: 7, grove: true },
+  ];
+  for (const e of edges) {
+    rows.forEach((row, ri) => {
+      for (let t = -WILD + 2; t < e.along + WILD - 2; t += row.step) {
+        const r = hash(++k);
+        // Devant : la première rangée reste basse pour ne pas cacher le domaine.
+        const low = !back && ri === 0;
+        if (ri === 0 && r < 0.3) continue;
+        const [x, y] = e.at(t + hash(k + 7) * 2.5, row.d + r * 3);
+        const name = low
+          ? small[Math.floor(r * small.length)]
+          : row.grove
+            ? 'grove'
+            : trees[Math.floor(r * trees.length)];
+        const w = low ? 34 + r * 20 : name === 'grove' ? 150 + r * 50 : 62 + r * 34;
+        out.push({ name, x, y, w, mirror: hash(k + 3) > 0.5 });
+      }
+    });
+  }
+  return out.sort((a, b) => a.x + a.y - (b.x + b.y));
+}
+
+const WILD_BACK = wildForest(true);
+const WILD_FRONT = wildForest(false);
+
+/** Prairie sauvage et rivière (sous le domaine) + forêt du fond. */
+function WildBack({ env }: { env: EnvDef }) {
+  const river = [
+    [-WILD, GRID_Y * 0.62],
+    [-14, GRID_Y * 0.55],
+    [-9, GRID_Y * 0.4],
+    [-12, GRID_Y * 0.22],
+    [-8, 6],
+    [-4, -6],
+    [10, -10],
+    [GRID_X * 0.45, -13],
+    [GRID_X * 0.8, -9],
+    [GRID_X + WILD, -16],
+  ].map(([x, y]) => iso(x, y));
+  const d = river.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const natural = env.deco === 'tree';
+  return (
+    <G>
+      <TexFloor
+        id="wild"
+        gx={-WILD}
+        gy={-WILD}
+        w={GRID_X + WILD * 2}
+        h={GRID_Y + WILD * 2}
+        tex="grass"
+        tile={6}
+        tint={natural ? '#3F6B34' : env.backdrop}
+        tintOpacity={0.55}
+      />
+      {/* Rivière qui contourne le domaine par le fond */}
+      <Path
+        d={d}
+        stroke="#3C6E8F"
+        strokeWidth={46}
+        fill="none"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        opacity={0.9}
+      />
+      <Path
+        d={d}
+        stroke="#5C9CC0"
+        strokeWidth={30}
+        fill="none"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <Path
+        d={d}
+        stroke="#A9D6EC"
+        strokeWidth={3}
+        fill="none"
+        strokeDasharray="10 26"
+        opacity={0.7}
+      />
+      {natural
+        ? WILD_BACK.map((o, i) => (
+            <Decor key={`wb${i}`} name={o.name} p={iso(o.x, o.y)} width={o.w} mirror={o.mirror} />
+          ))
+        : null}
+    </G>
+  );
+}
+
+/** Forêt des bords de devant (dessinée par-dessus, elle passe devant le domaine). */
+function WildFront({ env }: { env: EnvDef }) {
+  if (env.deco !== 'tree') return null;
+  return (
+    <G>
+      {WILD_FRONT.map((o, i) => (
+        <Decor key={`wf${i}`} name={o.name} p={iso(o.x, o.y)} width={o.w} mirror={o.mirror} />
+      ))}
+    </G>
+  );
+}
+
 function MapArtBase({ rooms, plots, env: envIndex, annexes }: Props) {
   DECOR_INDEX.clear();
   AREA_ORIGINS.clear();
@@ -1804,10 +1948,13 @@ function MapArtBase({ rooms, plots, env: envIndex, annexes }: Props) {
   );
   items.sort((a, b) => a.order - b.order);
   return (
-    <Svg width={MAP_W} height={MAP_H}>
+    // overflow visible : la forêt des abords déborde du cadre de la carte.
+    <Svg width={MAP_W} height={MAP_H} style={{ overflow: 'visible' }}>
+      <WildBack env={env} />
       <Ground env={env} />
       {items.map((x) => x.el)}
       <Landscape env={env} front />
+      <WildFront env={env} />
       <Annexes list={annexes ?? []} />
     </Svg>
   );
