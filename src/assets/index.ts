@@ -287,7 +287,7 @@ export const SPRITES = {
   grove: { src: require('./sprites/grove.png'), w: 211, h: 220 },
   harpeFond: { src: require('./sprites/harpeFond.png'), w: 144, h: 250 },
   harpeGauche: { src: require('./sprites/harpeGauche.png'), w: 144, h: 250 },
-  hat: { src: require('./sprites/hat.png'), w: 174, h: 164 },
+  hat: { src: require('./sprites/hat.png'), w: 198, h: 204 },
   hatPedestal: { src: require('./sprites/hatPedestal.png'), w: 119, h: 220 },
   haystack: { src: require('./sprites/haystack.png'), w: 192, h: 209 },
   hedge: { src: require('./sprites/hedge.png'), w: 128, h: 117 },
