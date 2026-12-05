@@ -93,36 +93,8 @@ def face_y(x, z, head_c, head_r):
 # --------------------------------------------------------------------------- #
 # Construction
 # --------------------------------------------------------------------------- #
-def build():
-    # ---- Paramètres (proportions chibi : grosse tête, petit corps) ---------- #
-    HC = (0.0, 0.0, 62.0)                 # centre de la tête
-    HR = (22.0, 21.0, 22.5)               # demi-axes de la tête
-    Z_NECK = 38.0                         # haut de la robe
-
-    # ---- Robe : cloche avec ventre rond, dessous plat ---------------------- #
-    robe = hull_of_rings([
-        (0.0, 26.0, 0, 0),
-        (18.0, 21.5, 0, 1.5),
-        (Z_NECK, 16.0, 0, 0),
-    ])
-    belly = ell((0, 6.0, 19.0), (19.5, 19.5, 12.5))
-    belly = diff(belly, cyl_z((0, 0, -10), 60, 20))          # rien sous z = 0
-    sleeves, hand_pos = [], {}
-    for side in (-1, 1):
-        shoulder = (side * 14.0, 0.0, Z_NECK - 3.5)
-        hand = (side * 6.6, 19.5, 26.5)
-        hand_pos[side] = hand
-        v = np.array(hand) - np.array(shoulder)
-        cuff = np.array(hand) - 6.5 * v / np.linalg.norm(v)    # la manche s'arrête avant la main
-        sleeves.append(tube(shoulder, cuff, 5.2))
-    black_body = union([robe, belly] + sleeves)
-
-    # ---- Mains (peau), plus grosses pour se voir sous la tasse ------------- #
-    hands = union([ell(hand_pos[s], (5.2, 5.2, 4.8), 3) for s in (-1, 1)])
-
-    # ---- Col blanc ---------------------------------------------------------- #
-    collar = hull_of_rings([(Z_NECK - 2.0, 15.5, 0, 0), (Z_NECK + 6.0, 12.5, 0, 0)])
-
+def tete(HC, HR):
+    """Tête de Rogue : (crâne, nez) en peau, et toutes les pièces noires (cheveux + visage)."""
     # ---- Tête, nez --------------------------------------------------------- #
     head = ell(HC, HR, 5)
     nz = HC[2] + 0.5
@@ -162,6 +134,41 @@ def build():
         p1 = (x1, face_y(x1, z1, HC, HR) - 0.2, z1)
         face.append(tube(p0, p1, 1.0, 16))
     black_face = union([hair] + face)
+
+    return head, nose, black_face
+
+
+def build():
+    # ---- Paramètres (proportions chibi : grosse tête, petit corps) ---------- #
+    HC = (0.0, 0.0, 62.0)                 # centre de la tête
+    HR = (22.0, 21.0, 22.5)               # demi-axes de la tête
+    Z_NECK = 38.0                         # haut de la robe
+
+    # ---- Robe : cloche avec ventre rond, dessous plat ---------------------- #
+    robe = hull_of_rings([
+        (0.0, 26.0, 0, 0),
+        (18.0, 21.5, 0, 1.5),
+        (Z_NECK, 16.0, 0, 0),
+    ])
+    belly = ell((0, 6.0, 19.0), (19.5, 19.5, 12.5))
+    belly = diff(belly, cyl_z((0, 0, -10), 60, 20))          # rien sous z = 0
+    sleeves, hand_pos = [], {}
+    for side in (-1, 1):
+        shoulder = (side * 14.0, 0.0, Z_NECK - 3.5)
+        hand = (side * 6.6, 19.5, 26.5)
+        hand_pos[side] = hand
+        v = np.array(hand) - np.array(shoulder)
+        cuff = np.array(hand) - 6.5 * v / np.linalg.norm(v)    # la manche s'arrête avant la main
+        sleeves.append(tube(shoulder, cuff, 5.2))
+    black_body = union([robe, belly] + sleeves)
+
+    # ---- Mains (peau), plus grosses pour se voir sous la tasse ------------- #
+    hands = union([ell(hand_pos[s], (5.2, 5.2, 4.8), 3) for s in (-1, 1)])
+
+    # ---- Col blanc ---------------------------------------------------------- #
+    collar = hull_of_rings([(Z_NECK - 2.0, 15.5, 0, 0), (Z_NECK + 6.0, 12.5, 0, 0)])
+
+    head, nose, black_face = tete(HC, HR)
 
     # ---- Tasse (plus grande, tenue à deux mains) ---------------------------- #
     MUG_C = (0.0, 17.0, 34.5)
@@ -298,21 +305,15 @@ def write_3mf(parts, path, name="Rogue_tasse"):
         z.writestr("Metadata/Slic3r_PE_model.config", config)
 
 
-def clean(m, grid=0.005):
-    """Prépare une pièce pour l'export STL/3MF.
-
-    Les sommets sont recalés sur une grille de 5 µm : les arêtes minuscules (nées des
-    opérations booléennes) fusionnent de façon cohérente, sans créer de trous, et le
-    fichier relu est identique au modèle calculé. Les éclats sans volume sont retirés.
-    """
+def _snap(m, grid):
+    """Recale les sommets sur une grille, fusionne les arêtes minuscules, retire les éclats."""
     v = np.round(m.vertices / grid) * grid
     uniq, inv = np.unique(np.round(v / grid).astype(np.int64), axis=0, return_inverse=True)
     verts = uniq * grid
     faces = inv.reshape(-1)[m.faces]
     ok = (faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])
     faces = faces[ok]
-    # supprime les faces en double (même triplet de sommets)
-    key = np.sort(faces, axis=1)
+    key = np.sort(faces, axis=1)                      # supprime les faces en double
     _, first = np.unique(key, axis=0, return_index=True)
     faces = faces[np.sort(first)]
     out = trimesh.Trimesh(verts, faces, process=False)
@@ -321,6 +322,22 @@ def clean(m, grid=0.005):
     out = trimesh.util.concatenate(keep)
     out.merge_vertices()
     return out
+
+
+def clean(m, grids=(0.005, 0.002, 0.001, 0.003, 0.0075, 0.01)):
+    """Prépare une pièce pour l'export STL/3MF.
+
+    Les sommets sont recalés sur une grille de quelques microns : les arêtes minuscules
+    (nées des opérations booléennes) fusionnent de façon cohérente, et le fichier relu est
+    identique au modèle calculé. On garde la première finesse de grille qui donne une pièce
+    réellement fermée (certaines grilles créent une arête partagée par 3 faces).
+    """
+    for g in grids:
+        out = _snap(m, g)
+        if out.is_watertight and out.is_volume:
+            return out
+    print("ATTENTION : aucune grille n'a donné une pièce étanche, pièce laissée telle quelle")
+    return _snap(m, grids[0])
 
 
 def main(out):

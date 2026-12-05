@@ -2,10 +2,13 @@
 import sys, numpy as np, trimesh
 from PIL import Image
 
-COL = {"noir": (.13,.13,.16), "peau": (.95,.80,.68), "blanc": (.97,.97,.95), "rouge": (.82,.1,.15)}
+import os
+COL = {"noir": (.13,.13,.16), "peau": (.95,.80,.68), "blanc": (.97,.97,.95), "rouge": (.82,.1,.15),
+       "gris": (.42,.43,.48), "vert": (.25,.85,.3)}
+PREFIX = os.environ.get("PREFIX", "rogue_")
 src, out = sys.argv[1], sys.argv[2]
 OVER = len(sys.argv) > 3 and sys.argv[3] == "surplombs"   # colore en rouge les faces à plus de 45° de surplomb
-meshes = {k: trimesh.load(f"{src}/rogue_{k}.stl") for k in COL}
+meshes = {k: trimesh.load(f"{src}/{PREFIX}{k}.stl") for k in COL if os.path.exists(f"{src}/{PREFIX}{k}.stl")}
 allv = np.vstack([m.vertices for m in meshes.values()])
 ctr = (allv.min(0) + allv.max(0)) / 2
 R = (allv.max(0) - allv.min(0)).max() * 0.56
