@@ -1249,7 +1249,7 @@ function FrontLips({
 }
 
 /** Tentures des Maisons sur le mur du fond du Chaporacle, deux de chaque côté de la porte. */
-const TAPESTRY_T = [0.6, 1.7, 7.45, 8.55];
+const TAPESTRY_T = [0.5, 1.65, 7.35, 8.5];
 /** Marches de l'estrade (rayons en px, hauteur de chaque marche). */
 const DAIS = [
   { rx: 110, h: 6, side: '#4E4466', top: '#7D7298', rim: '#A89BC4' },
@@ -1327,26 +1327,6 @@ function SortingDais({ id }: { id: string }) {
               stroke={t.rim}
               strokeWidth={1.5}
             />
-            {k === 0
-              ? HOUSE_IDS.map((h, i) => {
-                  const a = Math.PI * (i === 0 ? 1 : i === 1 ? 0.62 : i === 2 ? 0.38 : 0);
-                  const ex = c.x + Math.cos(a) * 97;
-                  const ey = y1 + Math.sin(a) * 48.5;
-                  return (
-                    <G key={h}>
-                      <Ellipse
-                        cx={ex}
-                        cy={ey}
-                        rx={9}
-                        ry={4.5}
-                        fill={HOUSES[h].color}
-                        stroke="#E8C66A"
-                        strokeWidth={1}
-                      />
-                    </G>
-                  );
-                })
-              : null}
             {k === DAIS.length - 1 ? (
               <G>
                 <Ellipse cx={c.x} cy={y1} rx={t.rx - 6} ry={ry - 3} fill="#B48CFF" opacity={0.18} />
@@ -1372,6 +1352,27 @@ function SortingDais({ id }: { id: string }) {
                 />
               </G>
             ) : null}
+          </G>
+        );
+      })}
+      {/* Blasons des Maisons dressés sur la première marche, autour du piédestal. */}
+      {HOUSE_IDS.map((h, i) => {
+        const a = Math.PI * [1, 0.64, 0.36, 0][i];
+        return (
+          <G key={`crest-${h}`}>
+            <Ellipse
+              cx={c.x + Math.cos(a) * 97}
+              cy={c.y - DAIS[0].h + Math.sin(a) * 48.5}
+              rx={8}
+              ry={3}
+              fill="#000"
+              opacity={0.3}
+            />
+            <Sprite
+              name={`crest_${h}` as SpriteName}
+              p={{ x: c.x + Math.cos(a) * 97, y: c.y - DAIS[0].h + Math.sin(a) * 48.5 + 1 }}
+              width={18}
+            />
           </G>
         );
       })}
@@ -1898,22 +1899,43 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
         width={PEDESTAL_W}
       />,
     );
-    HOUSE_IDS.forEach((h, i) =>
+    // Tentures des Maisons : drap à la couleur de la Maison, liseré doré et blason brodé.
+    HOUSE_IDS.forEach((h, i) => {
+      const t1 = go.x - o.x + TAPESTRY_T[i];
+      const t2 = t1 + 1.0;
+      const mid = iso(o.x + (t1 + t2) / 2, o.y);
       wall.push(
-        <WallQuad
-          key={`gt-${h}`}
-          axis="x"
-          ox={o.x}
-          oy={o.y}
-          t1={go.x - o.x + TAPESTRY_T[i]}
-          t2={go.x - o.x + TAPESTRY_T[i] + 0.85}
-          h1={2}
-          h2={H - 2}
-          fill={HOUSES[h].color}
-          stroke="#3B2414"
-        />,
-      ),
-    );
+        <G key={`gt-${h}`}>
+          <WallQuad
+            axis="x"
+            ox={o.x}
+            oy={o.y}
+            t1={t1 - 0.06}
+            t2={t2 + 0.06}
+            h1={1}
+            h2={H - 1.5}
+            fill="#C9A25A"
+          />
+          <WallQuad
+            axis="x"
+            ox={o.x}
+            oy={o.y}
+            t1={t1}
+            t2={t2}
+            h1={1.8}
+            h2={H - 2.3}
+            fill={HOUSES[h].color}
+            stroke="#3B2414"
+          />
+          <Sprite
+            name={`crest_${h}` as SpriteName}
+            p={{ x: mid.x, y: mid.y - 3.5 }}
+            width={12.5}
+            skew={WALL_SKEW}
+          />
+        </G>,
+      );
+    });
     gst.seats.forEach((sp, i) => {
       const gx = go.x + sp.x;
       const gy = go.y + sp.y;
