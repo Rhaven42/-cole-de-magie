@@ -7,6 +7,7 @@ import { PROF_QUESTS } from '../data/quests';
 import { t } from '../i18n';
 import { useGame, useTick } from '../state/store';
 import { colors, formatNumber, radius, space } from '../ui/theme';
+import { HoldPressable } from '../ui/kit';
 
 /** Salle des professeurs : une carte par prof (portrait, niveau, amélioration). */
 export function StaffSheet() {
@@ -73,14 +74,14 @@ export function StaffSheet() {
                 ) : cost === null ? (
                   <Text style={styles.max}>★ Niveau maximum</Text>
                 ) : (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={can ? () => store.upgradeProf(cid) : undefined}
+                  <HoldPressable
+                    enabled={can}
+                    onFire={() => store.upgradeProf(cid)}
                     style={[styles.btn, !can && styles.btnOff]}
                   >
                     <Text style={styles.btnLabel}>Améliorer</Text>
                     <Text style={styles.btnCost}>💰 {formatNumber(cost)}</Text>
-                  </Pressable>
+                  </HoldPressable>
                 )}
               </View>
             );

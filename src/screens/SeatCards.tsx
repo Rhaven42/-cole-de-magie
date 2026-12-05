@@ -5,6 +5,7 @@ import { ECONOMY } from '../data/economy';
 import { seatTier, seatUpgradeBulk, type GameState, type Station } from '../engine';
 import { useGame } from '../state/store';
 import { seatSprite } from '../ui/isoArt';
+import { HoldPressable } from '../ui/kit';
 import { formatNumber, radius, space } from '../ui/theme';
 
 const TIER_LABEL = ['Ordinaire', 'Amélioré', 'Légendaire'];
@@ -95,9 +96,19 @@ export function SeatCards({ st, game, name }: { st: Station; game: GameState; na
               </Text>
             </View>
             {bulk ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={can ? () => store.upgradeSeat(st.id, i, bulk.levels) : undefined}
+              <HoldPressable
+                enabled={can}
+                onFire={() => {
+                  // Relu à chaque répétition : prix et niveaux à jour.
+                  const g = useGame.getState().game;
+                  const s2 = g.stations[st.id];
+                  if (!s2) return;
+                  const b =
+                    mult === 'max'
+                      ? (seatUpgradeBulk(s2, i, max, g.coins) ?? seatUpgradeBulk(s2, i, 1))
+                      : seatUpgradeBulk(s2, i, mult);
+                  if (b && g.coins >= b.cost) store.upgradeSeat(st.id, i, b.levels);
+                }}
                 style={({ pressed }) => [
                   styles.btn,
                   !can && styles.btnOff,
@@ -108,7 +119,7 @@ export function SeatCards({ st, game, name }: { st: Station; game: GameState; na
                   {bulk.levels > 1 ? `+${bulk.levels} niv.` : 'Améliorer'}
                 </Text>
                 <Text style={styles.btnCost}>💰 {formatNumber(bulk.cost)}</Text>
-              </Pressable>
+              </HoldPressable>
             ) : (
               <View style={[styles.btn, styles.btnMax]}>
                 <Text style={styles.btnLabel}>Max</Text>

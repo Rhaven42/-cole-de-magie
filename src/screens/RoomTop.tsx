@@ -22,7 +22,7 @@ import {
   type Station,
 } from '../engine';
 import { useGame } from '../state/store';
-import { stationName } from '../ui/kit';
+import { stationName, useHoldRepeat } from '../ui/kit';
 import { formatDuration, formatNumber, radius, space } from '../ui/theme';
 
 /** Sprite représentatif d'une salle (son poste de travail). */
@@ -77,10 +77,15 @@ export function UpgradeButton({
     last.current = now;
     onPress();
   };
+  // Doigt maintenu : l'amélioration se répète (de plus en plus vite) jusqu'au relâchement.
+  const hold = useHoldRepeat(onPress, ok);
   return (
     <Pressable
       accessibilityRole="button"
       onPress={ok ? press : undefined}
+      onLongPress={hold.onLongPress}
+      onPressOut={hold.onPressOut}
+      delayLongPress={hold.delayLongPress}
       style={({ pressed }) => [
         styles.btn,
         !ok && styles.btnOff,

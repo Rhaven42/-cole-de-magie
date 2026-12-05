@@ -245,6 +245,7 @@ export function RoomSheet() {
               cost={best.cost}
               coins={coins}
               onPress={() => store.buy(best)}
+              repeat
               style={{ borderColor: colors.gold, borderWidth: 3 }}
             />
           ) : (
@@ -277,6 +278,7 @@ export function RoomSheet() {
                   cost={trackCost(st, tr.id)}
                   coins={coins}
                   onPress={() => store.upgradeTrack(st.id, tr.id)}
+                  repeat
                 />
               ))}
             </>

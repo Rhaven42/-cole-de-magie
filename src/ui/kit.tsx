@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { t } from '../i18n';
 import type { Station } from '../engine';
@@ -18,6 +18,70 @@ export function Body({ children, style }: { children: ReactNode; style?: object 
   return <Text style={[styles.body, style]}>{children}</Text>;
 }
 
+/** Appui long : délai avant la répétition, puis intervalle de départ et minimal (ms). */
+export const HOLD = { delay: 350, start: 220, min: 45, accel: 0.86 };
+
+/**
+ * Bouton « à maintenir » : un toucher = une fois ; doigt maintenu = répète l'action
+ * (de plus en plus vite) jusqu'à ce qu'on relâche ou que ce ne soit plus possible.
+ * `fire` et `enabled` sont relus à chaque répétition (toujours l'état à jour).
+ */
+export function useHoldRepeat(fire: () => void, enabled: boolean) {
+  const fireRef = useRef(fire);
+  const enabledRef = useRef(enabled);
+  useEffect(() => {
+    fireRef.current = fire;
+    enabledRef.current = enabled;
+  }, [fire, enabled]);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stop = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => stop, []);
+  const step = (interval: number) => {
+    if (!enabledRef.current) return stop();
+    fireRef.current();
+    timer.current = setTimeout(() => step(Math.max(HOLD.min, interval * HOLD.accel)), interval);
+  };
+  return {
+    onPress: () => {
+      if (enabledRef.current) fireRef.current();
+    },
+    onLongPress: () => {
+      stop();
+      step(HOLD.start);
+    },
+    onPressOut: stop,
+    delayLongPress: HOLD.delay,
+  };
+}
+
+/** Pressable qui répète `onFire` tant qu'on garde le doigt dessus (voir useHoldRepeat). */
+export function HoldPressable({
+  onFire,
+  enabled,
+  style,
+  children,
+}: {
+  onFire: () => void;
+  enabled: boolean;
+  style?: StyleProp<ViewStyle> | ((s: { pressed: boolean }) => StyleProp<ViewStyle>);
+  children: ReactNode;
+}) {
+  const hold = useHoldRepeat(onFire, enabled);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !enabled }}
+      {...hold}
+      style={style}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
 interface BuyProps {
   label: string;
   cost: number | null;
@@ -26,17 +90,20 @@ interface BuyProps {
   sub?: string;
   icon?: string;
   style?: StyleProp<ViewStyle>;
+  /** Maintenir le doigt appuyé répète l'achat (améliorations). */
+  repeat?: boolean;
 }
 
 /** Bouton d'achat : prix en Éclats, grisé si trop cher, « Maximum » si plafonné. */
-export function BuyButton({ label, cost, coins, onPress, sub, icon, style }: BuyProps) {
+export function BuyButton({ label, cost, coins, onPress, sub, icon, style, repeat }: BuyProps) {
   const maxed = cost === null;
   const affordable = !maxed && coins >= cost;
+  const hold = useHoldRepeat(onPress, affordable);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !affordable }}
-      onPress={affordable ? onPress : undefined}
+      {...(repeat ? hold : { onPress: affordable ? onPress : undefined })}
       style={({ pressed }) => [
         styles.buy,
         !affordable && styles.buyDisabled,
