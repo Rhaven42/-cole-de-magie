@@ -33,7 +33,7 @@ import { t } from '../i18n';
 import { Crest } from '../ui/Crest';
 import { seatPos } from '../ui/iso';
 import { Body, BuyButton, Chip, Stat, stationName, Title } from '../ui/kit';
-import { colors, formatDuration, formatNumber, radius, space, TOUCH } from '../ui/theme';
+import { colors, formatDuration, formatNumber, formatSeconds, radius, space, TOUCH } from '../ui/theme';
 import { useGame, useTick } from '../state/store';
 
 function seatName(st: Station): string {
@@ -182,7 +182,7 @@ export function RoomSheet() {
             <Stat label={t('room.avgWait')} value={formatDuration(st.stats.avgWait)} />
             <Stat
               label={t('room.duration')}
-              value={formatDuration(serviceTime(st, 0, undefined, game))}
+              value={formatSeconds(serviceTime(st, 0, undefined, game))}
             />
             <Stat label={t('room.seats')} value={String(st.seats.length)} />
           </View>

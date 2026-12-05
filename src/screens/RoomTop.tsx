@@ -23,7 +23,7 @@ import {
 } from '../engine';
 import { useGame } from '../state/store';
 import { stationName, useHoldRepeat } from '../ui/kit';
-import { formatDuration, formatNumber, radius, space } from '../ui/theme';
+import { formatDuration, formatNumber, formatSeconds, radius, space } from '../ui/theme';
 
 /** Sprite représentatif d'une salle (son poste de travail). */
 const ROOM_ICON: Record<string, string> = {
@@ -115,6 +115,13 @@ export function RoomTop({ st, game }: { st: Station; game: GameState }) {
     ? st.seats.reduce((a, _, i) => a + serviceTime(st, i, undefined, game), 0) / st.seats.length
     : serviceTime(st, 0, undefined, game);
   const target = st.seats.length ? slowestSeat(st) : -1;
+  // Effet exact du prochain appui sur le chrono : la place visée gagne un niveau.
+  const gain = (() => {
+    if (target < 0 || st.seats[target].level >= ECONOMY.seatUpgrade.maxLevel) return null;
+    const now = serviceTime(st, target, undefined, game);
+    const seats = st.seats.map((x, i) => (i === target ? { ...x, level: x.level + 1 } : x));
+    return { now, next: serviceTime({ ...st, seats }, target, undefined, game) };
+  })();
   const max = maxSeats(st);
   const capAll = isCourse ? ECONOMY.courseMaxSeats : max;
   const nextSeatLevel = st.seats.length >= max ? levelForNextSeat(st) : null;
@@ -211,12 +218,17 @@ export function RoomTop({ st, game }: { st: Station; game: GameState }) {
         <View style={[styles.panel, { flex: 1 }]}>
           <View style={styles.clock}>
             <View style={styles.clockKnob} />
-            <Text style={styles.clockText}>{duration.toFixed(1)} s</Text>
+            <Text style={styles.clockText}>{formatSeconds(duration)}</Text>
             <Text style={styles.clockSub}>moyenne</Text>
           </View>
           {target >= 0 ? (
             <Text style={styles.clockTarget}>
               Place n°{target + 1} · niv. {st.seats[target].level}
+            </Text>
+          ) : null}
+          {gain ? (
+            <Text style={styles.clockGain}>
+              {formatSeconds(gain.now)} → {formatSeconds(gain.next)}
             </Text>
           ) : null}
           <UpgradeButton
@@ -447,6 +459,7 @@ const styles = StyleSheet.create({
   },
   clockText: { fontWeight: '900', fontSize: 18, color: '#4A2E16' },
   clockSub: { fontSize: 9, color: '#7A6446', fontWeight: '700' },
+  clockGain: { color: '#3D7A22', fontWeight: '900', fontSize: 11, textAlign: 'center' },
   clockTarget: { fontSize: 11, color: '#6B4A2A', fontWeight: '800', marginTop: -4 },
   slots: {
     flexDirection: 'row',

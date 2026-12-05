@@ -47,7 +47,7 @@ export function levelCoinMult(level: number): number {
 }
 
 export function seatTimeMult(seatLevel: number): number {
-  return 1 - ECONOMY.seatUpgrade.timePerLevel * (seatLevel - 1);
+  return Math.pow(1 - ECONOMY.seatUpgrade.timePerLevel, seatLevel - 1);
 }
 
 /** Multiplicateurs liés à l'élève (Maison, trait, faim). */

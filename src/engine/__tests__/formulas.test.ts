@@ -3,6 +3,7 @@ import { applyTime, comfortReduction, expCost, TIME_FLOOR } from '../../data/for
 import { createGame } from '../state';
 import {
   serviceTime,
+  seatTimeMult,
   levelTimeMult,
   reputationStars,
   populationCap,
@@ -17,9 +18,24 @@ describe('formules', () => {
     expect(comfortReduction(-5)).toBe(0);
   });
 
-  it('applique un plancher de 25 % du temps de base', () => {
+  it('plancher progressif : sous 25 %, le temps baisse encore mais de moins en moins', () => {
     expect(applyTime(100, [0.5, 0.9])).toBeCloseTo(45);
-    expect(applyTime(100, [0.1, 0.1])).toBe(100 * TIME_FLOOR);
+    const a = applyTime(100, [0.2]);
+    const b = applyTime(100, [0.19]);
+    const c = applyTime(100, [0.1, 0.1]);
+    expect(a).toBeGreaterThan(b);
+    expect(b).toBeGreaterThan(c);
+    expect(c).toBeGreaterThan(100 * 0.01);
+    expect(a - b).toBeLessThan(1); // rendement réduit sous le plancher
+    expect(applyTime(100, [0.25])).toBeCloseTo(100 * TIME_FLOOR);
+  });
+
+  it('chaque niveau de place retire au moins 1,5 % de la durée actuelle', () => {
+    for (let l = 1; l < 50; l++) {
+      expect(seatTimeMult(l + 1) / seatTimeMult(l)).toBeCloseTo(
+        1 - ECONOMY.seatUpgrade.timePerLevel,
+      );
+    }
   });
 
   it('coût exponentiel', () => {
@@ -43,7 +59,9 @@ describe('formules', () => {
     const dorm = g.stations['dorm-0'];
     dorm.seats[0].level = 3;
     dorm.tracks.fireplace = 2; // +10 confort → −20 %
-    expect(serviceTime(dorm, 0)).toBeCloseTo(40 * (1 - 2 * ECONOMY.seatUpgrade.timePerLevel) * 0.8);
+    expect(serviceTime(dorm, 0)).toBeCloseTo(
+      40 * Math.pow(1 - ECONOMY.seatUpgrade.timePerLevel, 2) * 0.8,
+    );
   });
 
   it('étoiles de réputation, population et cadence', () => {

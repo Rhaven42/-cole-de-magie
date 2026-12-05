@@ -53,6 +53,15 @@ export function formatNumber(n: number): string {
   return `${v < 10 ? v.toFixed(1) : Math.floor(v)}${units[u]}`;
 }
 
+/**
+ * Secondes précises pour les améliorations : 2 décimales sous 10 s, 1 décimale sous 60 s,
+ * pour que chaque amélioration se voie à l'écran.
+ */
+export function formatSeconds(sec: number): string {
+  if (sec >= 60) return formatDuration(sec);
+  return `${sec.toFixed(sec < 10 ? 2 : 1).replace('.', ',')} s`;
+}
+
 export function formatDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec));
   if (s < 60) return `${s} s`;

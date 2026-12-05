@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SPRITES } from '../assets';
 import { ECONOMY } from '../data/economy';
-import { seatTier, seatUpgradeBulk, type GameState, type Station } from '../engine';
+import { seatTier, seatUpgradeBulk, serviceTime, type GameState, type Station } from '../engine';
 import { useGame } from '../state/store';
 import { seatSprite } from '../ui/isoArt';
 import { HoldPressable } from '../ui/kit';
-import { formatNumber, radius, space } from '../ui/theme';
+import { formatNumber, formatSeconds, radius, space } from '../ui/theme';
 
 const TIER_LABEL = ['Ordinaire', 'Amélioré', 'Légendaire'];
 const TIER_COLOR = ['#B98A5A', '#4F8FD9', '#E0A526'];
@@ -27,7 +27,7 @@ export function SeatCards({ st, game, name }: { st: Station; game: GameState; na
   const kind = st.kind === 'course' ? st.courseId! : st.kind;
   const max = ECONOMY.seatUpgrade.maxLevel;
   const isCourse = st.kind === 'course';
-  const per = `−${(ECONOMY.seatUpgrade.timePerLevel * 100).toFixed(1).replace('.', ',')} % de durée${
+  const per = `−${(ECONOMY.seatUpgrade.timePerLevel * 100).toFixed(1).replace('.', ',')} % de la durée actuelle${
     isCourse ? ` · +${Math.round(ECONOMY.seatUpgrade.coinPerLevel * 100)} % d’Éclats` : ''
   } par niveau`;
   return (
@@ -64,6 +64,21 @@ export function SeatCards({ st, game, name }: { st: Station; game: GameState; na
             ? (seatUpgradeBulk(st, i, want, game.coins) ?? seatUpgradeBulk(st, i, 1))
             : seatUpgradeBulk(st, i, want);
         const can = !!bulk && game.coins >= bulk.cost;
+        // Durée de la place maintenant, et après l'achat affiché sur le bouton.
+        const now = serviceTime(st, i, undefined, game);
+        const after = bulk
+          ? serviceTime(
+              {
+                ...st,
+                seats: st.seats.map((x, k) =>
+                  k === i ? { ...x, level: x.level + bulk.levels } : x,
+                ),
+              },
+              i,
+              undefined,
+              game,
+            )
+          : null;
         return (
           <View key={i} style={styles.card}>
             <View style={[styles.art, { borderColor: TIER_COLOR[tier] }]}>
@@ -87,6 +102,12 @@ export function SeatCards({ st, game, name }: { st: Station; game: GameState; na
                   ]}
                 />
               </View>
+              <Text style={styles.time}>
+                ⏳ {formatSeconds(now)}
+                {after !== null ? (
+                  <Text style={styles.timeNext}> → {formatSeconds(after)}</Text>
+                ) : null}
+              </Text>
               <Text style={styles.goal}>
                 {seat.level >= max
                   ? '★ Niveau maximum'
@@ -182,6 +203,8 @@ const styles = StyleSheet.create({
     marginVertical: 3,
   },
   barFill: { height: '100%' },
+  time: { fontSize: 11, color: '#6B4A2A', fontWeight: '800' },
+  timeNext: { color: '#3D7A22', fontWeight: '900' },
   goal: { fontSize: 10, color: '#7A6446', fontWeight: '700' },
   btn: {
     minWidth: 92,

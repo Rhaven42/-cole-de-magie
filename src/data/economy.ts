@@ -12,7 +12,8 @@ export const ECONOMY = {
     maxLevel: 50,
     base: 2,
     growth: 1.17,
-    timePerLevel: 0.012,
+    /** Chaque niveau retire 1,5 % de la durée actuelle de la place (jamais zéro). */
+    timePerLevel: 0.015,
     failPerLevel: 0.002,
     /** Bonus d'Éclats par niveau de place (places de cours uniquement). */
     coinPerLevel: 0.03,
