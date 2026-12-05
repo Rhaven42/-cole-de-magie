@@ -24,6 +24,9 @@ interface Slot {
 function slots(): Slot[] {
   const SX1 = PLOT.margin + PLOT.cols * (PLOT.size + PLOT.gap) - PLOT.gap;
   const SY0 = PLOT.margin + PLOT.top;
+  const SX0 = PLOT.margin;
+  const SY1 = SY0 + PLOT.rows * (PLOT.size + PLOT.gap) - PLOT.gap;
+  const y1 = SY1;
   const { pathX, schoolFrontY } = courtyard();
   const fire = { x: SX1 + 18, y: SY0 - 4 };
   const chess = { x: SX1 + 19, y: SY0 + 48 };
@@ -42,6 +45,17 @@ function slots(): Slot[] {
     { x: fire.x - 0.2, y: fire.y - 1.6, pose: 'sit' },
     { x: fire.x - 1.7, y: fire.y + 0.2, pose: 'sit', flip: true },
     { x: fire.x + 1.4, y: fire.y + 1.2, pose: 'sit', back: true },
+    // zone 1 décorée : lecture sous le kiosque, mare, serre, relais des balais…
+    { x: SX0 - 9.5, y: SY0 + 31.5, pose: 'sit' },
+    { x: SX0 - 6, y: SY1 + 8.6, pose: 'stand', flip: true },
+    { x: SX0 - 6, y: SY0 + 50.6, pose: 'sit' },
+    { x: SX0 - 6.4, y: SY0 + 15.8, pose: 'stand', back: true },
+    { x: pathX + 22, y: y1 + 10.6, pose: 'stand', flip: true },
+    { x: pathX + 23.3, y: y1 + 11.2, pose: 'stand', back: true },
+    { x: SX0 + 0.6, y: SY0 - 20.5, pose: 'stand' },
+    { x: SX0 - 11.6, y: SY0 - 12.6, pose: 'sit', back: true },
+    { x: SX0 - 12.6, y: SY1 + 9.5, pose: 'stand' },
+    { x: SX0 - 8, y: SY0 + 31.8, pose: 'sit', flip: true },
   ];
 }
 

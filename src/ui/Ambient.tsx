@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
 import { SPRITES } from '../assets';
-import { HALL_ROWS, HALL_X0 } from '../data/layout';
+import { HALL_ROWS, HALL_X0, PLOT } from '../data/layout';
 import type { GameState } from '../engine';
 import {
   CORRIDOR_X,
@@ -354,6 +354,67 @@ function Sparkle({ p, delay }: { p: Pt; delay: number }) {
   );
 }
 
+/** Papillon qui voltige en huit autour d'un massif fleuri. */
+function Butterfly({ p, color, delay }: { p: Pt; color: string; delay: number }) {
+  const v = useLoop(5200 + (delay % 1700), delay);
+  const flap = useLoop(260, 0);
+  const dx = v.interpolate({
+    inputRange: [0, 0.25, 0.5, 0.75, 1],
+    outputRange: [0, 16, 0, -16, 0],
+  });
+  const dy = v.interpolate({
+    inputRange: [0, 0.25, 0.5, 0.75, 1],
+    outputRange: [0, -8, -2, -10, 0],
+  });
+  const sx = flap.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.25, 1] });
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: p.x - 4,
+        top: p.y - 22,
+        flexDirection: 'row',
+        transform: [{ translateX: dx }, { translateY: dy }, { scaleX: sx }],
+      }}
+    >
+      <View style={[styles.wing, { backgroundColor: color }]} />
+      <View style={[styles.wing, { backgroundColor: color }]} />
+    </Animated.View>
+  );
+}
+
+/** Luciole qui clignote doucement au-dessus de la mare. */
+function Firefly({ p, delay }: { p: Pt; delay: number }) {
+  const v = useLoop(2600, delay, Easing.inOut(Easing.sin));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.firefly,
+        {
+          left: p.x - 3,
+          top: p.y - 3,
+          opacity: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.1, 1, 0.1] }),
+          transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }],
+        },
+      ]}
+    />
+  );
+}
+
+/** Points du décor de la Zone 1 (grille absolue) où vit la petite faune. */
+const SX0 = PLOT.margin;
+const SY0 = PLOT.margin + PLOT.top;
+const FLOWER_SPOTS: [number, number][] = [
+  [SX0 - 15, SY0 + 27],
+  [SX0 - 15, SY0 + 35],
+  [SX0 - 4.5, SY0 + 56.5],
+  [SX0 - 1.4, SY0 + 32.5],
+  [SX0 + 9, SY0 - 2],
+];
+const BUTTERFLY_COLORS = ['#F6D55C', '#F28FB1', '#8FD3F4', '#C9A2F2', '#FFFFFF'];
+
 export function Ambient({ game }: { game: GameState }) {
   const potions = game.stations['course-potions'];
   const po = stationOrigin('course-potions');
@@ -423,6 +484,34 @@ export function Ambient({ game }: { game: GameState }) {
             />
           ))
         : null}
+      {FLOWER_SPOTS.map(([x, y], i) => (
+        <Butterfly
+          key={`bf${i}`}
+          p={iso(x, y)}
+          color={BUTTERFLY_COLORS[i % BUTTERFLY_COLORS.length]}
+          delay={i * 900}
+        />
+      ))}
+      {[
+        [-1.5, -1],
+        [1.8, 0.4],
+        [0, 1.8],
+        [-2.4, 1.2],
+        [2.6, -1.6],
+      ].map(([dx, dy], i) => {
+        const q = iso(SX0 - 9 + dx, SY0 + 52 + dy);
+        return <Firefly key={`ff${i}`} p={{ x: q.x, y: q.y - 14 }} delay={i * 520} />;
+      })}
+      {[0, 1, 2].map((i) => {
+        const q = iso(SX0 - 2, SY0 - 22);
+        return (
+          <Sparkle
+            key={`cr${i}`}
+            p={{ x: q.x - 10 + i * 10, y: q.y - 40 - (i % 2) * 14 }}
+            delay={i * 500}
+          />
+        );
+      })}
       <Cat />
       <Owl y={MAP_H * 0.25} duration={16000} delay={4000} />
       <Owl y={MAP_H * 0.55} duration={20000} delay={14000} />
@@ -434,6 +523,17 @@ export function Ambient({ game }: { game: GameState }) {
 }
 
 const styles = StyleSheet.create({
+  wing: { width: 4, height: 5, borderRadius: 2, marginHorizontal: 0.3, opacity: 0.95 },
+  firefly: {
+    position: 'absolute',
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#F4FF9A',
+    shadowColor: '#F4FF9A',
+    shadowOpacity: 0.9,
+    shadowRadius: 4,
+  },
   candleGlow: {
     position: 'absolute',
     top: -7,

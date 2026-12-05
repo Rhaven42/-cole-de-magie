@@ -352,6 +352,57 @@ function BackCorridor({ id, env }: { id: string; env: EnvDef }) {
   );
 }
 
+/** Petite allée pavée bordée de pierre (grille absolue). */
+function StonePath({
+  id,
+  gx,
+  gy,
+  w,
+  h,
+  env,
+}: {
+  id: string;
+  gx: number;
+  gy: number;
+  w: number;
+  h: number;
+  env: EnvDef;
+}) {
+  const tinted = env.id !== 'manor';
+  const alongX = w > h;
+  return (
+    <G>
+      <TexFloor
+        id={id}
+        gx={gx}
+        gy={gy}
+        w={w}
+        h={h}
+        tex="stone"
+        tile={2}
+        tint={env.path}
+        tintOpacity={tinted ? 0.4 : 0}
+      />
+      {alongX ? (
+        <>
+          <Polygon points={floorPoly(gx, gy - 0.2, w, 0.2)} fill="#7C7262" />
+          <Polygon points={floorPoly(gx, gy + h, w, 0.2)} fill="#7C7262" />
+        </>
+      ) : (
+        <>
+          <Polygon points={floorPoly(gx - 0.2, gy, 0.2, h)} fill="#7C7262" />
+          <Polygon points={floorPoly(gx + w, gy, 0.2, h)} fill="#7C7262" />
+        </>
+      )}
+    </G>
+  );
+}
+
+/** Abscisse de l'allée des Examens (à défaut, le milieu de l'école). */
+function backX(fallback: number): number {
+  return backCorridor('exam')?.x ?? fallback;
+}
+
 interface Placed {
   name: SpriteName;
   x: number;
@@ -405,7 +456,7 @@ const LANDSCAPE: Placed[] = [
   { name: 'pond', x: SX0 - 9, y: SY0 + 52, w: 150 },
   ...[SY0 + 17.5, SY0 + 32.5, SY0 + 47.5].map((y, i): Placed => ({
     name: i % 2 ? 'hydrangea' : 'roseBush',
-    x: SX0 - 4,
+    x: SX0 - 1.4,
     y,
     w: 32,
   })),
@@ -426,6 +477,68 @@ const LANDSCAPE: Placed[] = [
   { name: 'puitsSouhaits', x: SX0 - 5, y: SY0 + 43, w: 66 },
   { name: 'cercleChampignons', x: SX0 - 13, y: SY0 + 21, w: 80 },
   { name: 'cercleMenhirs', x: SX0 + 8, y: SY0 - 11, w: 120 },
+  // --- Zone 1 décorée : coins à thème reliés par les allées ---
+  // Entrée du jardin botanique : arche fleurie sur l'allée, lanternes le long du chemin.
+  { name: 'archeFleurie-se', x: SX0 - 3.3, y: SY1 - 3, w: 74 },
+  ...[SY0 + 6, SY0 + 22, SY0 + 38, SY0 + 54].map((y): Placed => ({
+    name: 'lanternPost',
+    x: SX0 - 5.2,
+    y,
+    w: 22,
+  })),
+  // Serre : établi de rempotage, brouette, séchoir et ruche de cloches.
+  { name: 'pottingBench', x: SX0 - 5.6, y: SY0 + 14.5, w: 56 },
+  { name: 'wheelbarrow', x: SX0 - 15, y: SY0 + 16, w: 44 },
+  { name: 'glowCloche', x: SX0 - 15.5, y: SY0 + 6, w: 30 },
+  { name: 'herbRack', x: SX0 - 14.5, y: SY0 + 11, w: 40 },
+  // Kiosque : massifs de fleurs et bancs pour lire à l'ombre.
+  { name: 'flowerBed', x: SX0 - 15, y: SY0 + 27, w: 56 },
+  { name: 'flowerBed', x: SX0 - 15, y: SY0 + 35, w: 56 },
+  { name: 'parkBench', x: SX0 - 6, y: SY0 + 28, w: 46 },
+  { name: 'parkBench', x: SX0 - 6, y: SY0 + 33, w: 46 },
+  // Mare aux nénuphars : saule, roseaux, rochers, banc et vasque à oiseaux.
+  { name: 'willow', x: SX0 - 17, y: SY0 + 55, w: 92 },
+  { name: 'rocks', x: SX0 - 15.5, y: SY0 + 49, w: 40 },
+  { name: 'foxgloves', x: SX0 - 4.5, y: SY0 + 56.5, w: 28 },
+  { name: 'lavender', x: SX0 - 9, y: SY0 + 58, w: 30 },
+  { name: 'parkBench', x: SX0 - 6, y: SY0 + 49.5, w: 46 },
+  { name: 'birdbath', x: SX0 - 13, y: SY0 + 61, w: 34 },
+  // Relais des balais, au bout de l'allée du jardin : cabane, râteliers, parcours d'anneaux.
+  { name: 'cabaneBalais-sw', x: SX0 - 16, y: SY1 + 5, w: 92 },
+  { name: 'ratelierBalaisExt', x: SX0 - 10.8, y: SY1 + 4.2, w: 48 },
+  { name: 'broomRack', x: SX0 - 10.8, y: SY1 + 8.6, w: 40 },
+  { name: 'windSock', x: SX0 - 18.5, y: SY1 + 10, w: 36 },
+  { name: 'haystack', x: SX0 - 18, y: SY1 + 15, w: 50 },
+  { name: 'flyRing', x: SX0 - 14.5, y: SY1 + 13, w: 46 },
+  { name: 'flyRing', x: SX0 - 10, y: SY1 + 16.5, w: 46 },
+  { name: 'flyRing', x: SX0 - 14.5, y: SY1 + 20, w: 46 },
+  { name: 'poppies', x: SX0 - 18, y: SY1 - 3, w: 30 },
+  { name: 'poppies', x: SX0 - 8, y: SY1 - 4, w: 30 },
+  { name: 'whiteShrub', x: SX0 - 13, y: SY1 - 7, w: 34 },
+  // Clairière des runes, derrière l'école : pierres levées, cristal et longue-vue.
+  { name: 'pierreRunes-se', x: SX0 + 2, y: SY0 - 14, w: 46 },
+  { name: 'pierreRunes-sw', x: SX0 + 14, y: SY0 - 15, w: 46 },
+  { name: 'cristalGeant-se', x: SX0 - 2, y: SY0 - 22, w: 70 },
+  { name: 'runePillar', x: SX0 + 7, y: SY0 - 20, w: 34 },
+  { name: 'longueVue-sw', x: SX0 - 14, y: SY0 - 22, w: 52 },
+  { name: 'chaudronFeu-se', x: SX0 - 13, y: SY0 - 14, w: 54 },
+  { name: 'parkBench', x: SX0 - 16, y: SY0 - 10, w: 46 },
+  // Le long de l'allée du fond : lanternes et poste aux hiboux devant la volière.
+  { name: 'posteHiboux-se', x: SX0 - 7.5, y: SY0 - 8.2, w: 40 },
+  ...[SX0 + 3, SX0 + 11].map((x): Placed => ({ name: 'lanternPost', x, y: SY0 - 7.6, w: 22 })),
+  // Derrière la Salle des Examens : licorne de pierre fleurie, verger et pique-nique.
+  { name: 'statueLicorne', x: SX0 + 26, y: SY0 - 26, w: 66 },
+  { name: 'flowerBed', x: SX0 + 22, y: SY0 - 23.5, w: 50 },
+  { name: 'flowerBed', x: SX0 + 30.5, y: SY0 - 24.5, w: 50 },
+  { name: 'grove', x: SX0 + 16, y: SY0 - 31, w: 84 },
+  { name: 'grove', x: SX0 + 36, y: SY0 - 32, w: 84 },
+  { name: 'picnic', x: SX0 + 20, y: SY0 - 28.5, w: 54 },
+  { name: 'picnic', x: SX0 + 33, y: SY0 - 28.5, w: 54 },
+  // Gradins des supporters derrière le terrain de Balais volants.
+  { name: 'bleachers', x: SX0 + 47, y: SY0 - 24.5, w: 96 },
+  { name: 'bleachers', x: SX0 + 58, y: SY0 - 24.5, w: 96 },
+  { name: 'flagBanner', x: SX0 + 42.5, y: SY0 - 23, w: 38 },
+  { name: 'flagBanner', x: SX0 + 63.5, y: SY0 - 23, w: 38 },
 ];
 
 /** Paysage : couche arrière (avant les bâtiments) ou avant (devant la façade). */
@@ -586,6 +699,22 @@ function Ground({ env }: { env: EnvDef }) {
   yard.push(
     { name: 'etalPotions', x: Rr(21), y: y1 + 13, w: 66 },
     { name: 'charretteFleurs', x: L(21), y: y1 + 12, w: 66 },
+    // Rue marchande (vers les boutiques) : panneau, lanternes, chariot de friandises.
+    { name: 'signpost', x: Rr(14), y: y1 + 8.6, w: 36 },
+    { name: 'chariotBonbons-sw', x: Rr(17.5), y: y1 + 12.4, w: 50 },
+    ...[20, 28, 36, 44, 52].map((dx) => ({
+      name: 'lanternPost' as SpriteName,
+      x: Rr(dx),
+      y: y1 + 8.8,
+      w: 22,
+    })),
+    // Lanternes le long de l'allée du jardin vers la cour.
+    ...[-6, 2, 10].map((dx) => ({
+      name: 'lanternPost' as SpriteName,
+      x: SX0 + dx,
+      y: y1 + 2.9,
+      w: 22,
+    })),
   );
   const yardEls = yard
     .map((o, i) => ({ o, i }))
@@ -681,6 +810,28 @@ function Ground({ env }: { env: EnvDef }) {
         fill="#7C7262"
       />
       <Polygon points={floorPoly(pathX + PATH_HALF, y1, 0.25, gateY + 1.1 - y1)} fill="#7C7262" />
+      {/* Réseau d'allées : le jardin botanique rejoint la cour d'honneur (et les ailes),
+          puis remonte vers la volière, le cercle de menhirs et l'allée des Examens ;
+          la rue marchande part de la cour vers les boutiques. */}
+      <StonePath id="gardenLink" gx={SX0 - 4.2} gy={SY1 - 2.5} w={1.8} h={4.8} env={env} />
+      <StonePath
+        id="gardenLinkH"
+        gx={SX0 - 12.5}
+        gy={SY1 + 0.5}
+        w={pathX - 13 - (SX0 - 12.5)}
+        h={1.8}
+        env={env}
+      />
+      <StonePath id="backLinkV" gx={SX0 - 4.2} gy={SY0 - 6.4} w={1.8} h={8.6} env={env} />
+      <StonePath
+        id="backLinkH"
+        gx={SX0 - 7}
+        gy={SY0 - 6.4}
+        w={backX(pathX) - (SX0 - 7)}
+        h={1.8}
+        env={env}
+      />
+      <StonePath id="shopStreet" gx={pathX + 13} gy={y1 + 9.4} w={42} h={2} env={env} />
       <BackCorridor id="exam" env={env} />
       <BackCorridor id="course-flying" env={env} />
       <Landscape env={env} front={false} />
