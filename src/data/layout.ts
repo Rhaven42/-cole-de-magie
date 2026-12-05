@@ -17,10 +17,16 @@ export const ISO = {
 
 /** front : profondeur de la cour d'entrée devant l'école (portail, allée, jardin). */
 /** gap : largeur des couloirs (larges, avec tapis). */
-export const PLOT = { size: 10, gap: 4, cols: 7, rows: 5, margin: 20, front: 22, top: 18 };
+export const PLOT = { size: 10, gap: 4, cols: 5, rows: 7, margin: 20, front: 22, top: 18 };
 
-/** Colonnes de parcelles de chaque zone (la Zone 1 occupe les colonnes 0 à 4). */
-export const ZONE_COLS: Record<number, number[]> = { 1: [0, 1, 2, 3, 4], 2: [5], 3: [6] };
+/**
+ * Rangées de parcelles de chaque zone. Les nouvelles zones s'ouvrent au fond du domaine
+ * (derrière l'école, vu depuis le portail) : Zone 1 = rangées 2 à 6, Zone 2 = rangée 1,
+ * Zone 3 = rangée 0 (tout au fond, devant la Salle des Examens).
+ */
+export const ZONE_ROWS: Record<number, number[]> = { 1: [2, 3, 4, 5, 6], 2: [1], 3: [0] };
+/** Première rangée de la Zone 1 (le bâtiment d'origine). */
+export const ZONE1_ROW = 2;
 
 /** Échelle des aménagements intérieurs (conçus pour une salle de 8 cases). */
 export const ROOM_SCALE = PLOT.size / 8;
@@ -51,11 +57,11 @@ export interface PlotDef {
 
 /** Emplacement de chaque lieu (id de Station) ou décor. */
 export const PLOTS: Record<string, PlotDef> = {
-  reception: { px: 1, py: 4, spanX: 3, door: 'y', floor: '#C9A27A', floorAlt: '#BD946B' },
+  reception: { px: 1, py: 6, spanX: 3, door: 'y', floor: '#C9A27A', floorAlt: '#BD946B' },
   // Le Chaporacle trône dans la partie droite du grand Accueil ; sortie par une porte au fond.
   sorting: {
     px: 3,
-    py: 4,
+    py: 6,
     hostedIn: 'reception',
     door: 'back',
     floor: '#5B4A86',
@@ -63,14 +69,14 @@ export const PLOTS: Record<string, PlotDef> = {
   },
   // Cantine : grande salle sur 2 parcelles, juste derrière l'Accueil.
   // Grande Salle (cantine) : en haut à gauche, sur 2 × 2 parcelles.
-  hall: { px: 0, py: 1, spanX: 2, spanY: 2, floor: '#A2553C', floorAlt: '#954C35' },
+  hall: { px: 0, py: 3, spanX: 2, spanY: 2, floor: '#A2553C', floorAlt: '#954C35' },
   // Salle des professeurs (amélioration des profs).
-  staff: { px: 2, py: 0, floor: '#6B4E3A', floorAlt: '#5F4433' },
-  'course-potions': { px: 1, py: 3, floor: '#4E7F6A', floorAlt: '#46735F' },
-  'course-botany': { px: 0, py: 3, door: 'y', floor: '#6E9A4B', floorAlt: '#638C43' },
-  'course-history': { px: 4, py: 3, door: 'y', floor: '#9C6B44', floorAlt: '#8F613D' },
-  'course-charms': { px: 0, py: 0, floor: '#4D78A8', floorAlt: '#456D99' },
-  'course-astronomy': { px: 1, py: 0, floor: '#33406E', floorAlt: '#2C3862' },
+  staff: { px: 2, py: 2, floor: '#6B4E3A', floorAlt: '#5F4433' },
+  'course-potions': { px: 1, py: 5, floor: '#4E7F6A', floorAlt: '#46735F' },
+  'course-botany': { px: 0, py: 5, door: 'y', floor: '#6E9A4B', floorAlt: '#638C43' },
+  'course-history': { px: 4, py: 5, door: 'y', floor: '#9C6B44', floorAlt: '#8F613D' },
+  'course-charms': { px: 0, py: 2, floor: '#4D78A8', floorAlt: '#456D99' },
+  'course-astronomy': { px: 1, py: 2, floor: '#33406E', floorAlt: '#2C3862' },
   // Balais volants : grand terrain en plein air, au fond de l'école (à droite des Examens).
   'course-flying': {
     px: 3,
@@ -82,30 +88,30 @@ export const PLOTS: Record<string, PlotDef> = {
     floor: '#7FB069',
     floorAlt: '#75A35F',
   },
-  'course-divination': { px: 3, py: 1, floor: '#7E4A86', floorAlt: '#72427A' },
-  'course-transfiguration': { px: 3, py: 2, floor: '#5E7C82', floorAlt: '#557177' },
-  'course-defense': { px: 2, py: 1, floor: '#6B3A3A', floorAlt: '#603434' },
-  'course-duel': { px: 2, py: 2, floor: '#7A4B3A', floorAlt: '#6C4233' },
+  'course-divination': { px: 3, py: 3, floor: '#7E4A86', floorAlt: '#72427A' },
+  'course-transfiguration': { px: 3, py: 4, floor: '#5E7C82', floorAlt: '#557177' },
+  'course-defense': { px: 2, py: 3, floor: '#6B3A3A', floorAlt: '#603434' },
+  'course-duel': { px: 2, py: 4, floor: '#7A4B3A', floorAlt: '#6C4233' },
   // Tout en haut : la Salle des Examens, au bout d'un long couloir (centrée sur un axe de couloir).
   exam: { px: 1, py: -1, shiftY: -6, spanX: 2, door: 'y', floor: '#6E6250', floorAlt: '#625746' },
-  // Zone 2 — Aile des Runes (colonne 5) : portes vers le couloir de la Zone 1.
-  'course-runes': { px: 5, py: 0, door: 'y', floor: '#5A5A62', floorAlt: '#505058' },
-  'course-creatures': { px: 5, py: 1, door: 'y', floor: '#6B7A45', floorAlt: '#606E3E' },
-  'course-music': { px: 5, py: 2, door: 'y', floor: '#7A3A48', floorAlt: '#6E3341' },
-  'course-starAlchemy': { px: 5, py: 3, door: 'y', floor: '#2E365E', floorAlt: '#283054' },
-  // Maison des Clubs : cour fleurie au bout de l'aile (coin avant droit).
-  clubs: { px: 6, py: 4, door: 'x', outdoor: true, floor: '#7FB069', floorAlt: '#75A35F' },
-  // Zone 3 — Jardins Célestes (colonne 6).
-  'course-illusions': { px: 6, py: 0, door: 'y', floor: '#5E3A72', floorAlt: '#553468' },
-  'course-crystals': { px: 6, py: 1, door: 'y', floor: '#3A6478', floorAlt: '#345A6C' },
-  'course-carnivorous': { px: 6, py: 2, door: 'y', floor: '#3E5E3A', floorAlt: '#375434' },
-  'course-weather': { px: 6, py: 3, door: 'y', floor: '#4A5666', floorAlt: '#424D5C' },
-  'course-pyromancy': { px: 5, py: 4, door: 'x', floor: '#74361F', floorAlt: '#69301B' },
+  // Zone 2 — Aile des Runes : rangée juste derrière le bâtiment d'origine.
+  'course-runes': { px: 0, py: 1, floor: '#5A5A62', floorAlt: '#505058' },
+  'course-creatures': { px: 1, py: 1, floor: '#6B7A45', floorAlt: '#606E3E' },
+  'course-music': { px: 2, py: 1, floor: '#7A3A48', floorAlt: '#6E3341' },
+  'course-starAlchemy': { px: 3, py: 1, floor: '#2E365E', floorAlt: '#283054' },
+  // Cour des Clubs : jardin en plein air au bout de l'aile.
+  clubs: { px: 4, py: 1, door: 'y', outdoor: true, floor: '#7FB069', floorAlt: '#75A35F' },
+  // Zone 3 — Jardins Célestes : tout au fond, devant la Salle des Examens.
+  'course-illusions': { px: 0, py: 0, floor: '#5E3A72', floorAlt: '#553468' },
+  'course-crystals': { px: 1, py: 0, floor: '#3A6478', floorAlt: '#345A6C' },
+  'course-carnivorous': { px: 2, py: 0, floor: '#3E5E3A', floorAlt: '#375434' },
+  'course-weather': { px: 3, py: 0, floor: '#4A5666', floorAlt: '#424D5C' },
+  'course-pyromancy': { px: 4, py: 0, door: 'y', floor: '#74361F', floorAlt: '#69301B' },
   // Aile des dortoirs (colonne de droite : portes côté intérieur de l'école).
-  'dorm-0': { px: 4, py: 2, door: 'y', floor: '#4A5A8C', floorAlt: '#42517F' },
-  'dorm-1': { px: 4, py: 1, door: 'y', floor: '#4A5A8C', floorAlt: '#42517F' },
-  'dorm-2': { px: 4, py: 0, door: 'y', floor: '#4A5A8C', floorAlt: '#42517F' },
-  'dorm-3': { px: 3, py: 0, floor: '#4A5A8C', floorAlt: '#42517F' },
+  'dorm-0': { px: 4, py: 4, door: 'y', floor: '#4A5A8C', floorAlt: '#42517F' },
+  'dorm-1': { px: 4, py: 3, door: 'y', floor: '#4A5A8C', floorAlt: '#42517F' },
+  'dorm-2': { px: 4, py: 2, door: 'y', floor: '#4A5A8C', floorAlt: '#42517F' },
+  'dorm-3': { px: 3, py: 2, floor: '#4A5A8C', floorAlt: '#42517F' },
 };
 
 /** Cantine : lignes des 4 tables de Maison (y, en cases), début des tables, table des profs. */
@@ -122,10 +128,10 @@ export const PROF_SEAT_GAP = 1.9;
 /** Parcelles de jardin (décor). */
 /** Jardins : petits jardins de chaque côté de l'Accueil, grand jardin au fond (2 parcelles). */
 export const GARDENS: { px: number; py: number; spanX?: number }[] = [
-  { px: 0, py: 4 },
-  { px: 4, py: 4 },
+  { px: 0, py: 6 },
+  { px: 4, py: 6 },
   // Cour-jardin intérieure, juste derrière l'Accueil.
-  { px: 2, py: 3, spanX: 2 },
+  { px: 2, py: 5, spanX: 2 },
 ];
 
 /** Décor d'une salle : sprite posé à une position de grille relative à la salle. */

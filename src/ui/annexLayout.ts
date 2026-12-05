@@ -1,12 +1,19 @@
 import { ANNEXES } from '../data/annexes';
 import { courtyard, type Pt } from './iso';
 
-/** Largeur à l'écran des bâtiments annexes. */
-export const ANNEX_W = 92;
+/** Largeur à l'écran des bâtiments annexes (boutiques et ailes, façade vers leur rue). */
+export const ANNEX_W = 116;
+
+/** Rangées d'annexes : décalage (cases) depuis le devant de l'école, et pas entre bâtiments. */
+export const ANNEX_ROWS = [4, 13];
+export const ANNEX_STEP = 8;
+/** Distance (cases) entre l'allée centrale et la première annexe. */
+export const ANNEX_X0 = 24;
 
 /**
- * Emplacement (grille absolue) de chaque annexe : allée marchande à droite de la cour
- * d'entrée (boutiques, deux rangées), ailes à gauche.
+ * Emplacement (grille absolue) de chaque annexe : rue marchande à droite de la cour
+ * d'entrée (deux rangées de 4 boutiques, chacune bordée par sa rue, façades vers la rue),
+ * ailes à gauche sur le même modèle.
  */
 export function annexPoint(id: string): Pt | null {
   const { pathX, schoolFrontY } = courtyard();
@@ -16,13 +23,13 @@ export function annexPoint(id: string): Pt | null {
   if (si >= 0) {
     const row = Math.floor(si / 4);
     const col = si % 4;
-    return { x: pathX + 25 + col * 7 + row * 2, y: schoolFrontY + 4 + row * 9 };
+    return { x: pathX + ANNEX_X0 + col * ANNEX_STEP, y: schoolFrontY + ANNEX_ROWS[row] };
   }
   const wi = wings.indexOf(id);
   if (wi >= 0) {
     const row = Math.floor(wi / 2);
     const col = wi % 2;
-    return { x: pathX - 27 - col * 8 - row * 2, y: schoolFrontY + 6 + row * 9 };
+    return { x: pathX - ANNEX_X0 - col * ANNEX_STEP, y: schoolFrontY + ANNEX_ROWS[row] };
   }
   return null;
 }

@@ -3,7 +3,7 @@ import { COURSE_IDS } from '../data/courses';
 import { ZONES } from '../data/zones';
 import { AdOffer } from '../ui/AdOffer';
 import { isMealBreak } from '../data/progression';
-import { HALL_ROWS, HALL_X0, PLOT, PLOTS, ZONE_COLS } from '../data/layout';
+import { HALL_ROWS, HALL_X0, PLOT, PLOTS, ZONE_ROWS } from '../data/layout';
 import { HOUSE_IDS } from '../data/houses';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated as RNAnimated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -372,10 +372,10 @@ function BuildSign({ id, game }: { id: string; game: GameState }) {
   );
 }
 
-/** Zone (d'après la colonne de parcelle) ouverte ? */
-function plotZoneOpen(game: GameState, px: number): boolean {
+/** Zone (d'après la rangée de parcelle) ouverte ? */
+function plotZoneOpen(game: GameState, py: number): boolean {
   const z = Number(
-    Object.entries(ZONE_COLS).find(([, cols]) => (cols as number[]).includes(px))?.[0] ?? 1,
+    Object.entries(ZONE_ROWS).find(([, rows]) => (rows as number[]).includes(py))?.[0] ?? 1,
   );
   return zoneUnlocked(game, z);
 }
@@ -383,8 +383,8 @@ function plotZoneOpen(game: GameState, px: number): boolean {
 /** Panneau au-dessus du brouillard d'une zone fermée. */
 function ZoneSign({ zone, game }: { zone: number; game: GameState }) {
   const def = ZONES.find((z) => z.id === zone)!;
-  const cols = ZONE_COLS[zone];
-  const o = plotOrigin(cols[0], 2);
+  const rows = ZONE_ROWS[zone];
+  const o = plotOrigin(2, rows[0]);
   const p = iso(o.x + PLOT.size / 2, o.y + PLOT.size / 2);
   const ready = canUnlockZone(game, zone);
   return (
@@ -551,7 +551,7 @@ export function SchoolScreen() {
     const id = hitPlot(unIso(mx, my));
     if (!id) return;
     // Zone fermée ou Maison des Clubs : fenêtre des Zones.
-    if (id === 'clubs' || (PLOTS[id] && !plotZoneOpen(g, PLOTS[id].px))) {
+    if (id === 'clubs' || (PLOTS[id] && !plotZoneOpen(g, PLOTS[id].py))) {
       store.openPanel('zones');
       return;
     }

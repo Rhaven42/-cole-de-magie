@@ -17,11 +17,12 @@ import {
   PLOTS,
   ROOM_DECOR,
   ROOM_SCALE,
-  ZONE_COLS,
+  ZONE1_ROW,
+  ZONE_ROWS,
 } from '../data/layout';
 import { COURSE_PROPS } from '../data/roomProps';
 import { ANNEXES } from '../data/annexes';
-import { ANNEX_W, annexPoint } from './annexLayout';
+import { ANNEX_ROWS, ANNEX_STEP, ANNEX_W, ANNEX_X0, annexPoint } from './annexLayout';
 import {
   addedItems,
   AREA_ORIGINS,
@@ -437,6 +438,8 @@ const SX0 = PLOT.margin;
 const SY0 = PLOT.margin + PLOT.top;
 const SX1 = PLOT.margin + PLOT.cols * (PLOT.size + PLOT.gap) - PLOT.gap;
 const SY1 = SY0 + PLOT.rows * (PLOT.size + PLOT.gap) - PLOT.gap;
+/** Haut du bâtiment d'origine (Zone 1) : les zones 2 et 3 s'ajoutent derrière. */
+const SZ = SY0 + ZONE1_ROW * (PLOT.size + PLOT.gap);
 
 /*
  * Extérieur composé : à gauche, le jardin botanique (bâtiments tournés vers l'école,
@@ -451,10 +454,10 @@ const LANDSCAPE: Placed[] = [
   { name: 'owlery', x: SX0 - 9, y: SY0 - 8, w: 190 },
   { name: 'lavender', x: SX0 - 13, y: SY0 - 3, w: 32 },
   { name: 'lavender', x: SX0 - 5, y: SY0 - 3, w: 32 },
-  { name: 'greenhouse', x: SX0 - 9, y: SY0 + 10, w: 230 },
-  { name: 'gazebo', x: SX0 - 9, y: SY0 + 30, w: 200 },
-  { name: 'pond', x: SX0 - 9, y: SY0 + 52, w: 150 },
-  ...[SY0 + 17.5, SY0 + 32.5, SY0 + 47.5].map((y, i): Placed => ({
+  { name: 'greenhouse', x: SX0 - 9, y: SZ + 10, w: 230 },
+  { name: 'gazebo', x: SX0 - 9, y: SZ + 30, w: 200 },
+  { name: 'pond', x: SX0 - 9, y: SZ + 52, w: 150 },
+  ...[SZ + 17.5, SZ + 32.5, SZ + 47.5].map((y, i): Placed => ({
     name: i % 2 ? 'hydrangea' : 'roseBush',
     x: SX0 - 1.4,
     y,
@@ -462,47 +465,47 @@ const LANDSCAPE: Placed[] = [
   })),
   { name: 'targets', x: SX1 + 9, y: SY0 - 14, w: 76 },
   { name: 'haystack', x: SX1 + 9, y: SY0 - 5, w: 70 },
-  { name: 'picnic', x: SX1 + 9, y: SY0 + 8, w: 60 },
+  { name: 'picnic', x: SX1 + 9, y: SZ + 8, w: 60 },
   // Grand potager à droite de l'école
-  { name: 'vegPlot', x: SX1 + 12, y: SY0 + 28, w: 380 },
-  { name: 'scarecrow', x: SX1 + 20, y: SY0 + 20, w: 52 },
-  { name: 'pumpkinBarrow', x: SX1 + 4.5, y: SY0 + 37, w: 60 },
-  { name: 'produceCrate', x: SX1 + 4.5, y: SY0 + 21, w: 44 },
-  { name: 'willow', x: SX1 + 10, y: SY0 + 46, w: 96 },
-  { name: 'swingOak', x: SX1 + 10, y: SY0 + 60, w: 96 },
+  { name: 'vegPlot', x: SX1 + 12, y: SZ + 28, w: 380 },
+  { name: 'scarecrow', x: SX1 + 20, y: SZ + 20, w: 52 },
+  { name: 'pumpkinBarrow', x: SX1 + 4.5, y: SZ + 37, w: 60 },
+  { name: 'produceCrate', x: SX1 + 4.5, y: SZ + 21, w: 44 },
+  { name: 'willow', x: SX1 + 10, y: SZ + 46, w: 96 },
+  { name: 'swingOak', x: SX1 + 10, y: SZ + 60, w: 96 },
   // Ajouts (en fin de liste : les modifications de l'éditeur restent valables).
-  { name: 'ruches', x: SX1 + 21, y: SY0 + 34, w: 74 },
+  { name: 'ruches', x: SX1 + 21, y: SZ + 34, w: 74 },
   { name: 'feuDeCamp', x: SX1 + 18, y: SY0 - 4, w: 80 },
-  { name: 'echiquierGeant', x: SX1 + 19, y: SY0 + 48, w: 110 },
-  { name: 'puitsSouhaits', x: SX0 - 5, y: SY0 + 43, w: 66 },
-  { name: 'cercleChampignons', x: SX0 - 13, y: SY0 + 21, w: 80 },
+  { name: 'echiquierGeant', x: SX1 + 19, y: SZ + 48, w: 110 },
+  { name: 'puitsSouhaits', x: SX0 - 5, y: SZ + 43, w: 66 },
+  { name: 'cercleChampignons', x: SX0 - 13, y: SZ + 21, w: 80 },
   { name: 'cercleMenhirs', x: SX0 + 8, y: SY0 - 11, w: 120 },
   // --- Zone 1 décorée : coins à thème reliés par les allées ---
   // Entrée du jardin botanique : arche fleurie sur l'allée, lanternes le long du chemin.
   { name: 'archeFleurie-se', x: SX0 - 3.3, y: SY1 - 3, w: 74 },
-  ...[SY0 + 6, SY0 + 22, SY0 + 38, SY0 + 54].map((y): Placed => ({
+  ...[SZ + 6, SZ + 22, SZ + 38, SZ + 54].map((y): Placed => ({
     name: 'lanternPost',
     x: SX0 - 5.2,
     y,
     w: 22,
   })),
   // Serre : établi de rempotage, brouette, séchoir et ruche de cloches.
-  { name: 'pottingBench', x: SX0 - 5.6, y: SY0 + 14.5, w: 56 },
-  { name: 'wheelbarrow', x: SX0 - 15, y: SY0 + 16, w: 44 },
-  { name: 'glowCloche', x: SX0 - 15.5, y: SY0 + 6, w: 30 },
-  { name: 'herbRack', x: SX0 - 14.5, y: SY0 + 11, w: 40 },
+  { name: 'pottingBench', x: SX0 - 5.6, y: SZ + 14.5, w: 56 },
+  { name: 'wheelbarrow', x: SX0 - 15, y: SZ + 16, w: 44 },
+  { name: 'glowCloche', x: SX0 - 15.5, y: SZ + 6, w: 30 },
+  { name: 'herbRack', x: SX0 - 14.5, y: SZ + 11, w: 40 },
   // Kiosque : massifs de fleurs et bancs pour lire à l'ombre.
-  { name: 'flowerBed', x: SX0 - 15, y: SY0 + 27, w: 56 },
-  { name: 'flowerBed', x: SX0 - 15, y: SY0 + 35, w: 56 },
-  { name: 'parkBench', x: SX0 - 6, y: SY0 + 28, w: 46 },
-  { name: 'parkBench', x: SX0 - 6, y: SY0 + 33, w: 46 },
+  { name: 'flowerBed', x: SX0 - 15, y: SZ + 27, w: 56 },
+  { name: 'flowerBed', x: SX0 - 15, y: SZ + 35, w: 56 },
+  { name: 'parkBench', x: SX0 - 6, y: SZ + 28, w: 46 },
+  { name: 'parkBench', x: SX0 - 6, y: SZ + 33, w: 46 },
   // Mare aux nénuphars : saule, roseaux, rochers, banc et vasque à oiseaux.
-  { name: 'willow', x: SX0 - 17, y: SY0 + 55, w: 92 },
-  { name: 'rocks', x: SX0 - 15.5, y: SY0 + 49, w: 40 },
-  { name: 'foxgloves', x: SX0 - 4.5, y: SY0 + 56.5, w: 28 },
-  { name: 'lavender', x: SX0 - 9, y: SY0 + 58, w: 30 },
-  { name: 'parkBench', x: SX0 - 6, y: SY0 + 49.5, w: 46 },
-  { name: 'birdbath', x: SX0 - 13, y: SY0 + 61, w: 34 },
+  { name: 'willow', x: SX0 - 17, y: SZ + 55, w: 92 },
+  { name: 'rocks', x: SX0 - 15.5, y: SZ + 49, w: 40 },
+  { name: 'foxgloves', x: SX0 - 4.5, y: SZ + 56.5, w: 28 },
+  { name: 'lavender', x: SX0 - 9, y: SZ + 58, w: 30 },
+  { name: 'parkBench', x: SX0 - 6, y: SZ + 49.5, w: 46 },
+  { name: 'birdbath', x: SX0 - 13, y: SZ + 61, w: 34 },
   // Relais des balais, au bout de l'allée du jardin : cabane, râteliers, parcours d'anneaux.
   { name: 'cabaneBalais-sw', x: SX0 - 16, y: SY1 + 5, w: 92 },
   { name: 'ratelierBalaisExt', x: SX0 - 10.8, y: SY1 + 4.2, w: 48 },
@@ -699,15 +702,16 @@ function Ground({ env }: { env: EnvDef }) {
   yard.push(
     { name: 'etalPotions', x: Rr(21), y: y1 + 13, w: 66 },
     { name: 'charretteFleurs', x: L(21), y: y1 + 12, w: 66 },
-    // Rue marchande (vers les boutiques) : panneau, lanternes, chariot de friandises.
-    { name: 'signpost', x: Rr(14), y: y1 + 8.6, w: 36 },
-    { name: 'chariotBonbons-sw', x: Rr(17.5), y: y1 + 12.4, w: 50 },
-    ...[20, 28, 36, 44, 52].map((dx) => ({
-      name: 'lanternPost' as SpriteName,
-      x: Rr(dx),
-      y: y1 + 8.8,
-      w: 22,
-    })),
+    // Rues des annexes : boutiques à droite, ailes à gauche, une rue devant chaque rangée
+    // (les façades donnent sur la rue) ; panneau, lanternes entre les bâtiments.
+    { name: 'signpost', x: Rr(14), y: y1 + 9.4, w: 36 },
+    { name: 'chariotBonbons-sw', x: Rr(17), y: y1 + 12, w: 50 },
+    ...[20, 28, 36, 44].flatMap((dx) =>
+      [ANNEX_ROWS[0], ANNEX_ROWS[1]].flatMap((r) => [
+        { name: 'lanternPost' as SpriteName, x: Rr(dx), y: y1 + 2 + r + 0.3, w: 22 },
+        { name: 'lanternPost' as SpriteName, x: L(dx), y: y1 + 2 + r + 0.3, w: 22 },
+      ]),
+    ),
     // Lanternes le long de l'allée du jardin vers la cour.
     ...[-6, 2, 10].map((dx) => ({
       name: 'lanternPost' as SpriteName,
@@ -831,7 +835,32 @@ function Ground({ env }: { env: EnvDef }) {
         h={1.8}
         env={env}
       />
-      <StonePath id="shopStreet" gx={pathX + 13} gy={y1 + 9.4} w={42} h={2} env={env} />
+      {ANNEX_ROWS.map((r, i) => {
+        // Rangée du fond : la rue part de la cour pavée ; rangée de devant : de l'allée.
+        const from = i === 0 ? 13 : PATH_HALF;
+        const to = ANNEX_X0 + 3 * ANNEX_STEP + 4;
+        const gy = y1 + 2 + r + 0.8;
+        return (
+          <G key={`street${i}`}>
+            <StonePath
+              id={`shopStreet${i}`}
+              gx={pathX + from}
+              gy={gy}
+              w={to - from}
+              h={2}
+              env={env}
+            />
+            <StonePath
+              id={`wingStreet${i}`}
+              gx={pathX - (ANNEX_X0 + ANNEX_STEP + 4)}
+              gy={gy}
+              w={ANNEX_X0 + ANNEX_STEP + 4 - from}
+              h={2}
+              env={env}
+            />
+          </G>
+        );
+      })}
       <BackCorridor id="exam" env={env} />
       <BackCorridor id="course-flying" env={env} />
       <Landscape env={env} front={false} />
@@ -2091,39 +2120,43 @@ function ClubsYard({ env }: { env: EnvDef }) {
   );
 }
 
-/** Brouillard magique sur une zone encore fermée. */
+/**
+ * Brouillard magique sur une zone encore fermée : il recouvre ses parcelles, mais laisse
+ * libres les couloirs (on y passe pour rejoindre la Salle des Examens, tout au fond).
+ */
 function ZoneFog({ zone }: { zone: number }) {
-  const cols = ZONE_COLS[zone];
-  if (!cols?.length) return null;
-  const x0 = plotOrigin(Math.min(...cols), 0).x - PLOT.gap / 2;
-  const x1 = plotOrigin(Math.max(...cols), 0).x + PLOT.size + PLOT.gap / 2;
-  const y0 = plotOrigin(0, 0).y - PLOT.gap / 2;
-  const y1 = plotOrigin(0, PLOT.rows - 1).y + PLOT.size + PLOT.gap / 2;
-  const pts = [iso(x0, y0), iso(x1, y0), iso(x1, y1), iso(x0, y1)];
-  const puffs: ReactElement[] = [];
+  const rows = ZONE_ROWS[zone];
+  if (!rows?.length) return null;
+  const out: ReactElement[] = [];
   let k = 0;
-  for (let y = y0 + 2; y < y1; y += 4.5)
-    for (let x = x0 + 1.5; x < x1; x += 4.5) {
-      const c = iso(x + ((k * 7) % 3) - 1, y);
-      const r = 30 + ((k * 13) % 4) * 8;
-      puffs.push(
-        <Ellipse
-          key={k++}
-          cx={c.x}
-          cy={c.y - 18}
-          rx={r}
-          ry={r * 0.55}
-          fill="#F2EEFA"
-          opacity={0.55}
-        />,
-      );
+  for (const py of rows)
+    for (let px = 0; px < PLOT.cols; px++) {
+      const o = plotOrigin(px, py);
+      const pts = [
+        iso(o.x - 0.3, o.y - 0.3),
+        iso(o.x + S + 0.3, o.y - 0.3),
+        iso(o.x + S + 0.3, o.y + S + 0.3),
+        iso(o.x - 0.3, o.y + S + 0.3),
+      ];
+      out.push(<Polygon key={`f${k++}`} points={poly(pts)} fill="#D9D3EA" opacity={0.85} />);
+      for (let y = o.y + 1.5; y < o.y + S; y += 4)
+        for (let x = o.x + 1.5; x < o.x + S; x += 4) {
+          const c = iso(x + ((k * 7) % 3) - 1, y);
+          const r = 26 + ((k * 13) % 4) * 7;
+          out.push(
+            <Ellipse
+              key={`f${k++}`}
+              cx={c.x}
+              cy={c.y - 16}
+              rx={r}
+              ry={r * 0.55}
+              fill="#F2EEFA"
+              opacity={0.55}
+            />,
+          );
+        }
     }
-  return (
-    <G>
-      <Polygon points={poly(pts)} fill="#D9D3EA" opacity={0.82} />
-      {puffs}
-    </G>
-  );
+  return <G>{out}</G>;
 }
 
 function MapArtBase({ rooms, plots, env: envIndex, annexes, zones = [1] }: Props) {
@@ -2167,7 +2200,7 @@ function MapArtBase({ rooms, plots, env: envIndex, annexes, zones = [1] }: Props
       el: <ClubsYard key="clubs" env={env} />,
     });
   items.sort((a, b) => a.order - b.order);
-  const locked = Object.keys(ZONE_COLS)
+  const locked = Object.keys(ZONE_ROWS)
     .map(Number)
     .filter((z) => !zones.includes(z));
   return (

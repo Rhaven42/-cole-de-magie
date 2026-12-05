@@ -108,7 +108,8 @@ export function addItem(a: string, sprite: string, x: number, y: number, w: numb
 /** Rétablit toute une zone (ou tout le décor si `a` est absent). */
 export function resetArea(a?: string): void {
   if (!a) {
-    edits = {};
+    // Le marqueur de plan reste : les objets placés ensuite sont déjà au bon endroit.
+    edits = { [ZONES_BACK]: { items: {}, added: [] } };
     return;
   }
   const next = { ...edits };
@@ -144,3 +145,28 @@ export interface PlacedDecor {
 export const DECOR_INDEX = new Map<string, PlacedDecor>();
 /** Origines des zones dessinées (salles construites). */
 export const AREA_ORIGINS = new Map<string, { x: number; y: number }>();
+
+/** Marqueur : décor extérieur déjà recalé sur le plan « zones au fond ». */
+const ZONES_BACK = 'meta:zonesBack';
+/** Le bâtiment d'origine a reculé de 2 rangées (2 × 14 cases) pour faire place aux zones. */
+const ZONES_BACK_SHIFT = 28;
+/** Haut de l'ancienne école (cases) : ce qui était devant ou à côté suit le bâtiment. */
+const OLD_SCHOOL_TOP = 38;
+
+/** Recale les objets extérieurs modifiés ou ajoutés sur le nouveau plan (une seule fois). */
+export function migrateDecorLayout(e: DecorEdits): DecorEdits {
+  if (!e || typeof e !== 'object' || e[ZONES_BACK]) return e;
+  const out: DecorEdits = { ...e, [ZONES_BACK]: { items: {}, added: [] } };
+  const o = e[OUTDOOR];
+  if (o) {
+    const shift = (y: number) => (y >= OLD_SCHOOL_TOP ? y + ZONES_BACK_SHIFT : y);
+    const items: Record<string, ItemEdit> = {};
+    for (const [k, it] of Object.entries(o.items ?? {}))
+      items[k] = it.y !== undefined ? { ...it, y: shift(it.y) } : it;
+    out[OUTDOOR] = {
+      items,
+      added: (o.added ?? []).map((a) => ({ ...a, y: shift(a.y) })),
+    };
+  }
+  return out;
+}

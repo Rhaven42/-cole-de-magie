@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
 import { HOUSE_IDS } from '../data/houses';
-import { PLOT } from '../data/layout';
+import { PLOT, ZONE1_ROW } from '../data/layout';
 import type { GameState, Student } from '../engine';
 import { Chibi, type Pose } from './Chibi';
 import { courtyard, iso } from './iso';
@@ -24,12 +24,13 @@ interface Slot {
 function slots(): Slot[] {
   const SX1 = PLOT.margin + PLOT.cols * (PLOT.size + PLOT.gap) - PLOT.gap;
   const SY0 = PLOT.margin + PLOT.top;
+  const SZ = SY0 + ZONE1_ROW * (PLOT.size + PLOT.gap);
   const SX0 = PLOT.margin;
   const SY1 = SY0 + PLOT.rows * (PLOT.size + PLOT.gap) - PLOT.gap;
   const y1 = SY1;
   const { pathX, schoolFrontY } = courtyard();
   const fire = { x: SX1 + 18, y: SY0 - 4 };
-  const chess = { x: SX1 + 19, y: SY0 + 48 };
+  const chess = { x: SX1 + 19, y: SZ + 48 };
   const fountain = { x: pathX + 11, y: schoolFrontY + 7 };
   return [
     // bancs de la cour
@@ -46,16 +47,16 @@ function slots(): Slot[] {
     { x: fire.x - 1.7, y: fire.y + 0.2, pose: 'sit', flip: true },
     { x: fire.x + 1.4, y: fire.y + 1.2, pose: 'sit', back: true },
     // zone 1 décorée : lecture sous le kiosque, mare, serre, relais des balais…
-    { x: SX0 - 9.5, y: SY0 + 31.5, pose: 'sit' },
+    { x: SX0 - 9.5, y: SZ + 31.5, pose: 'sit' },
     { x: SX0 - 6, y: SY1 + 8.6, pose: 'stand', flip: true },
-    { x: SX0 - 6, y: SY0 + 50.6, pose: 'sit' },
-    { x: SX0 - 6.4, y: SY0 + 15.8, pose: 'stand', back: true },
-    { x: pathX + 22, y: y1 + 10.6, pose: 'stand', flip: true },
-    { x: pathX + 23.3, y: y1 + 11.2, pose: 'stand', back: true },
+    { x: SX0 - 6, y: SZ + 50.6, pose: 'sit' },
+    { x: SX0 - 6.4, y: SZ + 15.8, pose: 'stand', back: true },
+    { x: pathX + 20.5, y: y1 + 7.6, pose: 'stand', flip: true },
+    { x: pathX + 21.6, y: y1 + 8.3, pose: 'stand', back: true },
     { x: SX0 + 0.6, y: SY0 - 20.5, pose: 'stand' },
     { x: SX0 - 11.6, y: SY0 - 12.6, pose: 'sit', back: true },
     { x: SX0 - 12.6, y: SY1 + 9.5, pose: 'stand' },
-    { x: SX0 - 8, y: SY0 + 31.8, pose: 'sit', flip: true },
+    { x: SX0 - 8, y: SZ + 31.8, pose: 'sit', flip: true },
   ];
 }
 

@@ -57,7 +57,7 @@ import type { CareerId } from '../data/progression';
 import type { TalentId } from '../data/talents';
 import type { HouseId } from '../data/houses';
 import { clearSave, loadDecor, loadSave, loadTuning, writeDecor, writeSave } from './persistence';
-import { getDecorEdits, setDecorEdits } from '../data/decorEdits';
+import { getDecorEdits, migrateDecorLayout, setDecorEdits } from '../data/decorEdits';
 import { applyTuning } from '../data/tuning';
 import { seatSpot } from '../ui/iso';
 import { t } from '../i18n';
@@ -391,7 +391,7 @@ export const useGame = create<Store>((set, get) => {
     async init() {
       // Réglages de l'administration, avant de charger la partie.
       applyTuning(await loadTuning());
-      setDecorEdits(await loadDecor());
+      setDecorEdits(migrateDecorLayout(await loadDecor()));
       const saved = await loadSave();
       if (saved) {
         const seconds = elapsedSince(saved, Date.now());

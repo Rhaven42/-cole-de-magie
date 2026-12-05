@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
 import { SPRITES } from '../assets';
-import { HALL_ROWS, HALL_X0, PLOT } from '../data/layout';
+import { HALL_ROWS, HALL_X0, PLOT, ZONE1_ROW } from '../data/layout';
 import type { GameState } from '../engine';
 import {
   CORRIDOR_X,
@@ -406,11 +406,12 @@ function Firefly({ p, delay }: { p: Pt; delay: number }) {
 /** Points du décor de la Zone 1 (grille absolue) où vit la petite faune. */
 const SX0 = PLOT.margin;
 const SY0 = PLOT.margin + PLOT.top;
+const SZ = SY0 + ZONE1_ROW * (PLOT.size + PLOT.gap);
 const FLOWER_SPOTS: [number, number][] = [
-  [SX0 - 15, SY0 + 27],
-  [SX0 - 15, SY0 + 35],
-  [SX0 - 4.5, SY0 + 56.5],
-  [SX0 - 1.4, SY0 + 32.5],
+  [SX0 - 15, SZ + 27],
+  [SX0 - 15, SZ + 35],
+  [SX0 - 4.5, SZ + 56.5],
+  [SX0 - 1.4, SZ + 32.5],
   [SX0 + 9, SY0 - 2],
 ];
 const BUTTERFLY_COLORS = ['#F6D55C', '#F28FB1', '#8FD3F4', '#C9A2F2', '#FFFFFF'];
@@ -499,7 +500,7 @@ export function Ambient({ game }: { game: GameState }) {
         [-2.4, 1.2],
         [2.6, -1.6],
       ].map(([dx, dy], i) => {
-        const q = iso(SX0 - 9 + dx, SY0 + 52 + dy);
+        const q = iso(SX0 - 9 + dx, SZ + 52 + dy);
         return <Firefly key={`ff${i}`} p={{ x: q.x, y: q.y - 14 }} delay={i * 520} />;
       })}
       {[0, 1, 2].map((i) => {

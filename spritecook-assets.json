@@ -692,6 +692,20 @@
         "stormOrb",
         "brazier"
       ]
+    },
+    {
+      "asset_id": "d1af9c96-90b5-49c3-bf2f-26e86211503c",
+      "label": "boutiques v2 (façade vers la rue, face avant gauche)",
+      "slices": [
+        "shopBaguettes",
+        "shopBalais",
+        "shopBonbons",
+        "shopHiboux",
+        "shopLivres",
+        "shopRobes",
+        "shopPotions",
+        "shopFarces"
+      ]
     }
   ],
   "notes": "Planches découpées localement dans src/assets/sprites/. Les variantes *-unsorted.png sont des versions désaturées (élèves pas encore répartis). Les sprites teacherDeskM* sont des miroirs (bureau tourné vers les élèves). Ancienne planche tier-3 dorée (54244606…) remplacée. Index régénéré par `npm run assets`.",
