@@ -55,6 +55,9 @@ import {
   poly,
   roomSize,
   type Pt,
+  SORTING_STEP_LIFT,
+  SORTING_DAIS_TOP as DAIS_TOP,
+  SORTING_PEDESTAL_W as PEDESTAL_W,
 } from './iso';
 import { Box, Furniture, shade, Sprite, tiered, WallQuad } from './isoArt';
 import { TexFloor, TexWall, WallShadow } from './isoTex';
@@ -1245,6 +1248,137 @@ function FrontLips({
   );
 }
 
+/** Tentures des Maisons sur le mur du fond du Chaporacle, deux de chaque côté de la porte. */
+const TAPESTRY_T = [0.6, 1.7, 7.45, 8.55];
+/** Marches de l'estrade (rayons en px, hauteur de chaque marche). */
+const DAIS = [
+  { rx: 110, h: 6, side: '#4E4466', top: '#7D7298', rim: '#A89BC4' },
+  { rx: 84, h: 6, side: '#43385C', top: '#6A5E88', rim: '#C9A25A' },
+  { rx: 52, h: 6, side: '#3A2A55', top: '#4B2E6E', rim: '#E8C66A' },
+];
+
+function lifted(p: { x: number; y: number }, dy: number) {
+  return { x: p.x, y: p.y - dy };
+}
+
+/**
+ * Salon du Chaporacle : tapis bordé d'or et grande estrade ronde à trois marches,
+ * avec les blasons des Maisons sur la première marche et un cercle de runes au sommet.
+ */
+function SortingDais({ id }: { id: string }) {
+  const go = roomOrigin(PLOTS[id]);
+  const c = iso(go.x + S / 2, go.y + S / 2);
+  const bases = DAIS.map((_, k) => DAIS.slice(0, k).reduce((a, t) => a + t.h, 0));
+  return (
+    <G>
+      <Polygon
+        points={floorPoly(go.x + 0.2, go.y + 0.2, S - 0.4, S - 0.4)}
+        fill="#3E2F5E"
+        opacity={0.8}
+      />
+      <Polygon
+        points={floorPoly(go.x + 0.5, go.y + 0.5, S - 1, S - 1)}
+        fill="none"
+        stroke="#C9A25A"
+        strokeWidth={2}
+      />
+      <Polygon
+        points={floorPoly(go.x + 0.8, go.y + 0.8, S - 1.6, S - 1.6)}
+        fill="none"
+        stroke="#E8C66A"
+        strokeOpacity={0.5}
+        strokeWidth={1}
+      />
+      {/* Ombre portée de l'estrade */}
+      <Ellipse
+        cx={c.x + 6}
+        cy={c.y + 4}
+        rx={DAIS[0].rx + 6}
+        ry={DAIS[0].rx / 2 + 4}
+        fill="#000"
+        opacity={0.25}
+      />
+      {DAIS.map((t, k) => {
+        const y0 = c.y - bases[k];
+        const y1 = y0 - t.h;
+        const ry = t.rx / 2;
+        return (
+          <G key={k}>
+            <Ellipse cx={c.x} cy={y0} rx={t.rx} ry={ry} fill={t.side} />
+            <Polygon
+              points={`${c.x - t.rx},${y0} ${c.x - t.rx},${y1} ${c.x + t.rx},${y1} ${c.x + t.rx},${y0}`}
+              fill={t.side}
+            />
+            <Ellipse
+              cx={c.x}
+              cy={y0}
+              rx={t.rx}
+              ry={ry}
+              fill="none"
+              stroke="#2A1E3C"
+              strokeWidth={1}
+            />
+            <Ellipse
+              cx={c.x}
+              cy={y1}
+              rx={t.rx}
+              ry={ry}
+              fill={t.top}
+              stroke={t.rim}
+              strokeWidth={1.5}
+            />
+            {k === 0
+              ? HOUSE_IDS.map((h, i) => {
+                  const a = Math.PI * (i === 0 ? 1 : i === 1 ? 0.62 : i === 2 ? 0.38 : 0);
+                  const ex = c.x + Math.cos(a) * 97;
+                  const ey = y1 + Math.sin(a) * 48.5;
+                  return (
+                    <G key={h}>
+                      <Ellipse
+                        cx={ex}
+                        cy={ey}
+                        rx={9}
+                        ry={4.5}
+                        fill={HOUSES[h].color}
+                        stroke="#E8C66A"
+                        strokeWidth={1}
+                      />
+                    </G>
+                  );
+                })
+              : null}
+            {k === DAIS.length - 1 ? (
+              <G>
+                <Ellipse cx={c.x} cy={y1} rx={t.rx - 6} ry={ry - 3} fill="#B48CFF" opacity={0.18} />
+                <Ellipse
+                  cx={c.x}
+                  cy={y1}
+                  rx={t.rx - 9}
+                  ry={ry - 4.5}
+                  fill="none"
+                  stroke="#E8C66A"
+                  strokeWidth={1.2}
+                  strokeDasharray="4 3"
+                />
+                <Ellipse
+                  cx={c.x}
+                  cy={y1}
+                  rx={t.rx - 18}
+                  ry={ry - 9}
+                  fill="none"
+                  stroke="#C9B0FF"
+                  strokeOpacity={0.6}
+                  strokeWidth={1}
+                />
+              </G>
+            ) : null}
+          </G>
+        );
+      })}
+    </G>
+  );
+}
+
 /** Porte au fond de l'Accueil, derrière le Chaporacle : sortie vers le couloir de l'école. */
 function BackDoorway({ ox, oy }: { ox: number; oy: number }) {
   const d = doorOf('sorting');
@@ -1753,6 +1887,17 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
   // Lieux situés dans cette salle (le Chaporacle dans l'Accueil) : tentures, places.
   for (const gst of guests) {
     const go = roomOrigin(PLOTS[gst.id]);
+    // Le grand piédestal du Chaporacle, au sommet de l'estrade (le chapeau est posé dessus).
+    add(
+      go.x + S / 2,
+      go.y + S / 2,
+      <Sprite
+        key={`ped-${gst.id}`}
+        name="hatPedestal"
+        p={lifted(iso(go.x + S / 2, go.y + S / 2), DAIS_TOP)}
+        width={PEDESTAL_W}
+      />,
+    );
     HOUSE_IDS.forEach((h, i) =>
       wall.push(
         <WallQuad
@@ -1760,10 +1905,10 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
           axis="x"
           ox={o.x}
           oy={o.y}
-          t1={go.x - o.x + 1.2 + i * 2.2}
-          t2={go.x - o.x + 2.0 + i * 2.2}
-          h1={3}
-          h2={H - 3}
+          t1={go.x - o.x + TAPESTRY_T[i]}
+          t2={go.x - o.x + TAPESTRY_T[i] + 0.85}
+          h1={2}
+          h2={H - 2}
           fill={HOUSES[h].color}
           stroke="#3B2414"
         />,
@@ -1776,7 +1921,13 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
         gx,
         gy,
         <G key={`gseat-${gst.id}-${i}`}>
-          <Furniture kind="sorting" at={iso(gx, gy)} gx={gx} gy={gy} tier={gst.seatTiers[i] ?? 0} />
+          <Furniture
+            kind="sorting"
+            at={lifted(iso(gx, gy), SORTING_STEP_LIFT)}
+            gx={gx}
+            gy={gy}
+            tier={gst.seatTiers[i] ?? 0}
+          />
         </G>,
       );
     });
@@ -1836,30 +1987,6 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
         env={env}
       />
       {r.courseId === 'astronomy' ? <StarryFloor ox={o.x} oy={o.y} w={RW} h={RH} /> : null}
-      {guests.map((gst) => {
-        const go = roomOrigin(PLOTS[gst.id]);
-        const c = iso(go.x + S / 2, go.y + S / 2);
-        return (
-          <G key={`hat-${gst.id}`}>
-            <Polygon
-              points={floorPoly(go.x + 0.3, go.y + 0.3, S - 0.6, S - 0.6)}
-              fill="#3E2F5E"
-              opacity={0.75}
-            />
-            <Ellipse cx={c.x} cy={c.y} rx={58} ry={29} fill="#4B3B6E" opacity={0.9} />
-            <Ellipse
-              cx={c.x}
-              cy={c.y}
-              rx={54}
-              ry={27}
-              fill="none"
-              stroke="#B89A5A"
-              strokeWidth={1.5}
-            />
-            <Sprite name="hatPedestal" p={iso(go.x + S / 2, go.y + S / 2)} width={40} />
-          </G>
-        );
-      })}
       {r.kind === 'hall' ? <HallRugs ox={o.x} oy={o.y} /> : null}
       {(isCourse && r.courseId !== 'astronomy') || r.kind === 'exam' ? (
         <G>
@@ -1883,7 +2010,7 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
         <G>
           {/* tapis de l'entrée (porte au milieu) vers les guichets à gauche et vers le Chaporacle à droite */}
           <Polygon
-            points={floorPoly(o.x + 2.5, o.y + 6.2, RW - 9, 1.8)}
+            points={floorPoly(o.x + 2.5, o.y + 6.2, RW - 11.7, 1.8)}
             fill="#7A2E34"
             opacity={0.6}
           />
@@ -1894,6 +2021,9 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
           />
         </G>
       ) : null}
+      {guests.map((gst) => (
+        <SortingDais key={`dais-${gst.id}`} id={gst.id} />
+      ))}
       {r.kind === 'dorm' ? (
         <Polygon
           points={floorPoly(o.x + 2.6 * R, o.y + 2.6 * R, 2.8 * R, 2.8 * R)}

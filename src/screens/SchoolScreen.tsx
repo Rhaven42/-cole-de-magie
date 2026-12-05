@@ -3,7 +3,7 @@ import { COURSE_IDS } from '../data/courses';
 import { ZONES } from '../data/zones';
 import { AdOffer } from '../ui/AdOffer';
 import { isMealBreak } from '../data/progression';
-import { HALL_ROWS, HALL_X0, PLOT, PLOTS, ZONE_ROWS } from '../data/layout';
+import { HALL_ROWS, HALL_X0, ISO, PLOT, PLOTS, ZONE_ROWS } from '../data/layout';
 import { HOUSE_IDS } from '../data/houses';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated as RNAnimated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -53,6 +53,9 @@ import {
   queueSpotFor,
   roomSize,
   seatPos,
+  SORTING_DAIS_TOP,
+  SORTING_PEDESTAL_W,
+  SORTING_STEP_LIFT,
   unIso,
   type Anchor,
   type Pt,
@@ -175,9 +178,11 @@ function placeStudents(game: GameState): Placed[] {
       const atDesk = st.kind === 'reception';
       const dx = st.kind === 'dorm' ? -0.2 : course ? 0.6 : atDesk ? 0 : 0.35;
       const dy = course ? 0.15 : atDesk ? 0.2 : 0.1;
+      // Au Chaporacle, l'élève est assis sur la marche de l'estrade (un peu plus haut).
+      const up = st.kind === 'sorting' ? SORTING_STEP_LIFT / ISO.tileH : 0;
       out.push({
         id: seat.occupant,
-        anchor: { g: { x: o.x + sp.x + dx, y: o.y + sp.y + dy }, room: st.id },
+        anchor: { g: { x: o.x + sp.x + dx - up, y: o.y + sp.y + dy - up }, room: st.id },
         sleeping: st.kind === 'dorm',
         // Devant son poste, tourné vers lui et vers le professeur (en haut à gauche).
         // Au guichet : de dos, face au comptoir et au personnel.
@@ -400,18 +405,28 @@ function ZoneSign({ zone, game }: { zone: number; game: GameState }) {
   );
 }
 
-/** Le Chaporacle sur son piédestal, au centre du Salon des Destinées. */
+const HAT_SIZE = 78;
+
+/** Le Chaporacle sur son grand piédestal, au sommet de l'estrade du Salon des Destinées. */
 function SortingHat({ game }: { game: GameState }) {
   const st = game.stations.sorting;
   const o = roomOrigin(PLOTS.sorting);
   const c = iso(o.x + PLOT.size / 2, o.y + PLOT.size / 2);
   const busy = st.seats.some((x) => x.occupant !== null);
+  // Posé sur le coussin du piédestal, au sommet de l'estrade.
+  const ped = SPRITES.hatPedestal;
+  const cushion = c.y - SORTING_DAIS_TOP - (SORTING_PEDESTAL_W * ped.h) / ped.w + 16;
+  const size = HAT_SIZE;
+  const h = (size * SPRITES.hat.h) / SPRITES.hat.w;
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: c.x - 24, top: c.y - 62 }}>
-      <Hat size={48} talking={busy} />
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', left: c.x - size / 2, top: cushion - h + 6 }}
+    >
+      <Hat size={size} talking={busy} />
       {busy ? (
-        <View style={{ position: 'absolute', left: 36, top: -30 }}>
-          <ThinkingCrests size={38} />
+        <View style={{ position: 'absolute', left: size - 8, top: -34 }}>
+          <ThinkingCrests size={44} />
         </View>
       ) : null}
     </View>

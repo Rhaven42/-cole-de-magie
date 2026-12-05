@@ -242,11 +242,15 @@ export const ROOM_DECOR: Record<string, DecorItem[]> = {
     at('caneStand', 6.4, 9.3, 18),
     at('luggageCart', 13.0, 9.0, 38),
     at('palm', 25.6, 9.1, 30),
-    // le coin du Chaporacle
+    // le Salon du Chaporacle : piliers runiques de part et d'autre de la porte du fond,
+    // braseros bleus et bannières des Maisons autour de l'estrade.
     at('violetCandelabra', 29.0, 1.0, 26),
-    at('recordShelf', 33.0, 0.6, 34),
+    at('runePillar', 31.0, 0.8, 26),
+    at('runePillar', 35.0, 0.8, 26),
     at('violetCandelabra', 37.2, 1.0, 26),
-    at('bannerStand', 37.3, 5.0, 36),
+    at('brasero', 37.3, 2.7, 22),
+    at('bannerStand', 37.4, 5.0, 38),
+    at('brasero', 37.3, 7.3, 22),
     at('violetCandelabra', 29.0, 8.8, 26),
     at('violetCandelabra', 37.2, 8.8, 26),
   ],

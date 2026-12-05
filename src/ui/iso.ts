@@ -94,6 +94,19 @@ export function hitPlot(g: Pt): string | null {
   return null;
 }
 
+/** Places du Chaporacle (sur la 2e marche de l'estrade, centrée en 5,5). */
+const SORTING_SEATS: Pt[] = [
+  { x: 6.05, y: 7.25 },
+  { x: 7.25, y: 6.05 },
+  { x: 4.25, y: 7.35 },
+  { x: 7.35, y: 4.25 },
+];
+/** Hauteur (px) du dessus de la 2e marche de l'estrade : tabourets et élèves y sont posés. */
+export const SORTING_STEP_LIFT = 12;
+/** Hauteur (px) du sommet de l'estrade, et largeur du piédestal du chapeau. */
+export const SORTING_DAIS_TOP = 18;
+export const SORTING_PEDESTAL_W = 52;
+
 /** Position (grille, relative à la salle) de chaque place selon le type de lieu. */
 export function seatSpot(kind: string, i: number): Pt {
   // Grand Accueil (2 parcelles) : guichets alignés au centre, face à l'entrée.
@@ -108,6 +121,8 @@ export function seatSpot(kind: string, i: number): Pt {
   if (kind === 'hall') return { x: 4 + (i % 10) * 1.4, y: 1.9 + Math.floor(i / 10) * 2.1 };
   // Grande Salle des Examens : tables en 2 rangées de 6, face à l'examinateur.
   if (kind === 'exam') return { x: 3.4 + (i % 6) * 3.0, y: 2.6 + Math.floor(i / 6) * 2.8 };
+  // Chaporacle : tabourets en arc de cercle sur l'estrade, devant le chapeau.
+  if (kind === 'sorting') return SORTING_SEATS[i] ?? SORTING_SEATS[0];
   const p = baseSeatSpot(kind, i);
   return { x: p.x * ROOM_SCALE, y: p.y * ROOM_SCALE };
 }
