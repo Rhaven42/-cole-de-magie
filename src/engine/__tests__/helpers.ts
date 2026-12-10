@@ -23,3 +23,13 @@ export function run(g: GameState, seconds: number, dt = 0.25) {
   for (let t = 0; t < seconds; t += dt) events.push(...tick(g, dt));
   return events;
 }
+
+/** Termine tous les chantiers (salles achetées utilisables tout de suite). */
+export function finishBuilds(g: GameState): void {
+  for (const st of Object.values(g.stations)) {
+    if (st.buildEnd === undefined) continue;
+    delete st.buildEnd;
+    delete st.buildTotal;
+    st.closedUntil = 0;
+  }
+}

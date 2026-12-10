@@ -206,6 +206,7 @@ export function populationCap(state: GameState): number {
   let beds = 0;
   let courseSeats = 0;
   for (const st of Object.values(state.stations)) {
+    if ((st.buildEnd ?? 0) > state.time) continue;
     if (st.kind === 'dorm') beds += st.seats.length;
     if (st.kind === 'course') courseSeats += st.seats.length;
   }

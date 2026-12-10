@@ -6,6 +6,7 @@ import { TRAIT_IDS, TRAITS } from '../data/traits';
 import { HAT_LINES_FR } from '../i18n/fr';
 import { EVENT_RULES } from '../data/events';
 import { handleEvents, isClosed, startEvent } from './events';
+import { isBuilding, updateBuilds } from './construction';
 import { deposit } from './meta';
 import { ENROLLMENT, MEAL_BREAK, RULES, isMealBreak } from '../data/progression';
 import { advanceYear, distinctCourses, graduate, handleDonations } from './progression';
@@ -207,7 +208,9 @@ function bestOf(stations: Station[], score: (st: Station) => number): Station | 
 }
 
 export function chooseCourse(state: GameState, s: Student): Station | null {
-  const options = Object.values(state.stations).filter((st) => st.kind === 'course');
+  const options = Object.values(state.stations).filter(
+    (st) => st.kind === 'course' && !isBuilding(state, st),
+  );
   return bestOf(options, (st) => {
     const def = COURSES[st.courseId!];
     const time = serviceTime(st, 0, s, state) + estimatedWait(st) + (isClosed(state, st) ? 30 : 0);
@@ -227,8 +230,11 @@ export function chooseCourse(state: GameState, s: Student): Station | null {
 function endOfStudies(state: GameState, s: Student, events: GameEvent[]): Station | 'left' | null {
   const done = distinctCourses(s);
   if (done === 0) return null;
-  const offered = Object.values(state.stations).filter((st) => st.kind === 'course').length;
-  const exam = state.stations.exam ?? null;
+  const offered = Object.values(state.stations).filter(
+    (st) => st.kind === 'course' && !isBuilding(state, st),
+  ).length;
+  const examSt = state.stations.exam;
+  const exam = examSt && !isBuilding(state, examSt) ? examSt : null;
   if (done >= offered) {
     if (exam) return exam;
     leaveSchool(state, s, events, 'done');
@@ -244,10 +250,12 @@ function decide(state: GameState, s: Student, events: GameEvent[]): void {
   if (end === 'left') return;
   if (end) {
     target = end;
-  } else if (s.graduating && state.stations.exam) {
+  } else if (s.graduating && state.stations.exam && !isBuilding(state, state.stations.exam)) {
     target = state.stations.exam;
   } else if (s.fatigue >= NEEDS.fatigueThreshold) {
-    const dorms = Object.values(state.stations).filter((st) => st.kind === 'dorm');
+    const dorms = Object.values(state.stations).filter(
+      (st) => st.kind === 'dorm' && !isBuilding(state, st),
+    );
     target = bestOf(dorms, (st) => -estimatedWait(st));
   } else if (s.hunger >= NEEDS.hungerThreshold) {
     target = state.stations.hall;
@@ -421,6 +429,7 @@ function handleCup(state: GameState, events: GameEvent[]): void {
 export function tick(state: GameState, dt: number = TICK_SECONDS): GameEvent[] {
   const events: GameEvent[] = [];
   state.time += dt;
+  updateBuilds(state, events);
   handleArrivals(state, dt, events);
   handlePatience(state, dt, events);
   const stations = state.stationOrder.map((id) => state.stations[id]);

@@ -40,6 +40,9 @@ export interface Station {
   closedUntil: number;
   /** Mobilier spécial débloqué (ids de `COURSE_PROPS`). Absent = aucun. */
   props?: string[];
+  /** Chantier en cours : fin (temps de jeu) et durée totale (s). */
+  buildEnd?: number;
+  buildTotal?: number;
 }
 
 export interface StationStats {
@@ -234,6 +237,7 @@ export type GameEvent =
       favorite?: boolean;
     }
   | { type: 'event'; id: EventId; stationId?: string; value?: number }
-  | { type: 'relic'; id: string };
+  | { type: 'relic'; id: string }
+  | { type: 'built'; stationId: string };
 
 export type { TimedEventId };

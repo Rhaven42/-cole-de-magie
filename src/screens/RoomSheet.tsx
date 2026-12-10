@@ -11,8 +11,14 @@ import { PLOT } from '../data/layout';
 import { NAMED_PROFESSORS } from '../data/professors';
 import { SERVICES, type UpgradeTrack } from '../data/stations';
 import {
+  buildProgress,
+  buildRemaining,
+  buildSeconds,
   comfortOf,
   courseCost,
+  dormCount,
+  finishBuildCost,
+  isBuilding,
   courseReward,
   dormCost,
   estimatedWait,
@@ -33,7 +39,15 @@ import { t } from '../i18n';
 import { Crest } from '../ui/Crest';
 import { seatPos } from '../ui/iso';
 import { Body, BuyButton, Chip, Stat, stationName, Title } from '../ui/kit';
-import { colors, formatDuration, formatNumber, formatSeconds, radius, space, TOUCH } from '../ui/theme';
+import {
+  colors,
+  formatDuration,
+  formatNumber,
+  formatSeconds,
+  radius,
+  space,
+  TOUCH,
+} from '../ui/theme';
 import { useGame, useTick } from '../state/store';
 
 function seatName(st: Station): string {
@@ -138,6 +152,7 @@ export function RoomSheet() {
   if (id === 'staff') return <StaffSheet />;
   if (id && !st) return <BuildSheet id={id} />;
   if (!st) return null;
+  if (isBuilding(game, st)) return <ConstructionSheet st={st} />;
 
   const coins = game.coins;
   const best = optimizeStation(game, st);
@@ -320,6 +335,57 @@ export function RoomSheet() {
   );
 }
 
+/** Salle en chantier : avancement, temps restant, finir avec des 💎. */
+function ConstructionSheet({ st }: { st: Station }) {
+  useTick();
+  const game = useGame((s) => s.game);
+  const store = useGame.getState();
+  const close = () => store.select(null);
+  const left = buildRemaining(game, st);
+  const cost = finishBuildCost(left);
+  const can = game.gems >= cost;
+  return (
+    <Modal visible animationType="slide" transparent onRequestClose={close}>
+      <Pressable style={styles.backdrop} onPress={close} />
+      <View style={styles.sheet}>
+        <View style={styles.banner}>
+          <Text style={styles.bannerText}>🏗️ {stationName(st)} · en construction</Text>
+          <Pressable
+            onPress={close}
+            style={styles.bannerClose}
+            accessibilityLabel={t('room.close')}
+          >
+            <Text style={styles.bannerCloseText}>✕</Text>
+          </Pressable>
+        </View>
+        <View style={{ gap: space.md, paddingBottom: space.xl }}>
+          <Text style={styles.buildIcon}>🧱🔨🪄</Text>
+          <Text style={styles.buildLeft}>Encore {formatDuration(Math.ceil(left))}</Text>
+          <View style={styles.buildBar}>
+            <View
+              style={[styles.buildFill, { width: `${Math.round(buildProgress(game, st) * 100)}%` }]}
+            />
+          </View>
+          <Body style={styles.hint}>
+            Les bâtisseurs montent les murs et installent le mobilier. La salle ouvrira toute seule
+            à la fin du chantier, même si tu n’es pas là. Plus il reste de temps, plus la finition
+            immédiate coûte de 💎.
+          </Body>
+          <Pressable
+            style={[styles.finishBtn, !can && { backgroundColor: colors.disabled }]}
+            disabled={!can}
+            onPress={() => store.finishBuild(st.id)}
+            accessibilityRole="button"
+          >
+            <Text style={styles.finishText}>⚡ Terminer maintenant · {cost} 💎</Text>
+            {!can ? <Text style={styles.finishSub}>Il te manque {cost - game.gems} 💎</Text> : null}
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 /** Parcelle vide : construire une salle de cours ou un dortoir. */
 function BuildSheet({ id }: { id: string }) {
   useTick();
@@ -375,6 +441,19 @@ function BuildSheet({ id }: { id: string }) {
             4 lits : plus de places de sommeil, et l’école peut accueillir plus d’élèves.
           </Body>
         )}
+        <Body style={styles.hint}>
+          🏗️ Construction :{' '}
+          {formatDuration(
+            buildSeconds(
+              def
+                ? { kind: 'course', courseId: cid }
+                : isExam
+                  ? { kind: 'exam' }
+                  : { kind: 'dorm', index: dormCount(game) },
+            ),
+          )}{' '}
+          (finissable plus tôt avec des 💎)
+        </Body>
         <View style={{ marginBottom: space.xl }}>
           <BuyButton
             icon="🔨"
@@ -390,6 +469,27 @@ function BuildSheet({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
+  buildIcon: { fontSize: 44, textAlign: 'center', marginTop: space.sm },
+  buildLeft: { fontSize: 22, fontWeight: '900', color: colors.ink, textAlign: 'center' },
+  buildBar: {
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: 'rgba(0,0,0,0.15)',
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#8A5A2B',
+  },
+  buildFill: { height: '100%', backgroundColor: '#E0A526' },
+  finishBtn: {
+    minHeight: TOUCH,
+    borderRadius: radius.md,
+    backgroundColor: '#7B4FD0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+  },
+  finishText: { color: '#fff', fontWeight: '900', fontSize: 16 },
+  finishSub: { color: '#F0E6FF', fontSize: 11, fontWeight: '700' },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',

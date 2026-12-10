@@ -2,7 +2,7 @@ import { COURSES } from '../../data/courses';
 import { NEEDS } from '../../data/economy';
 import { chooseCourse, tick } from '../tick';
 import { buyCourse } from '../actions';
-import { addStudent, quietGame, run } from './helpers';
+import { addStudent, quietGame, run, finishBuilds } from './helpers';
 import type { GameState, Student } from '../types';
 
 function freeSorted(g: GameState, patch: Partial<Student> = {}): Student {
@@ -74,6 +74,7 @@ describe('cycle de vie des élèves', () => {
     const g = quietGame();
     g.coins = 1e6;
     buyCourse(g, 'botany');
+    finishBuilds(g);
     const s = freeSorted(g);
     // Potions saturé : longue file
     g.stations['course-potions'].queue = Array.from({ length: 30 }, (_, i) => 1000 + i);

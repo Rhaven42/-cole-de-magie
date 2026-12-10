@@ -1,6 +1,7 @@
 import { GRADES } from '../data/progression';
 import * as Haptics from 'expo-haptics';
 import { play, type Sfx } from '../services/sound';
+import { stationName } from '../ui/kit';
 import { banner, burst, coinsToCounter } from '../services/fx';
 import { create } from 'zustand';
 import {
@@ -14,6 +15,8 @@ import {
   claimDailyQuest,
   claimDailyBonus,
   setFavorite,
+  finishBuildNow,
+  advanceBuilds,
   refreshDailyQuests,
   unlockZone,
   upgradeSpecialty,
@@ -121,6 +124,7 @@ interface Store {
   claimDailyQuest(i: number): boolean;
   claimDailyBonus(): boolean;
   setFavorite(id: number | null): boolean;
+  finishBuild(id: string): boolean;
   collect(id: string): number;
   collectAll(): number;
   hireManager(id: string): boolean;
@@ -348,6 +352,23 @@ export const useGame = create<Store>((set, get) => {
             born: now,
           });
         }
+      } else if (e.type === 'built') {
+        play('levelUp');
+        const st = get().game.stations[e.stationId];
+        toasts.push({
+          key: keySeq++,
+          kind: 'event',
+          icon: '🏗️',
+          title: `Construction terminée : ${st ? stationName(st) : 'nouvelle salle'} ouvre ses portes !`,
+          born: now,
+        });
+        floaters.push({
+          key: keySeq++,
+          stationId: e.stationId,
+          text: '🎉 Ouverte !',
+          color: '#8BE08F',
+          born: now,
+        });
       } else if (e.type === 'relic') {
         play('sparkle');
         toasts.push({
@@ -385,6 +406,12 @@ export const useGame = create<Store>((set, get) => {
     },
     claimDailyQuest: (i) => purchased(claimDailyQuest(get().game, i), 'chest'),
     claimDailyBonus: () => purchased(claimDailyBonus(get().game), 'chest'),
+    finishBuild: (id) => {
+      const events: GameEvent[] = [];
+      const ok = finishBuildNow(get().game, id, events);
+      handleEvents(events);
+      return purchased(ok, 'levelUp');
+    },
     setFavorite: (id) => {
       const ok = setFavorite(get().game, id);
       if (ok && id !== null) {
@@ -449,7 +476,10 @@ export const useGame = create<Store>((set, get) => {
       const saved = await loadSave();
       if (saved) {
         const seconds = elapsedSince(saved, Date.now());
+        const real = Math.max(0, (Date.now() - saved.lastSavedAt) / 1000);
         const summary = seconds > 0 ? catchUp(saved, seconds) : null;
+        // Les chantiers comptent le temps réel, même au-delà du rattrapage simulé.
+        advanceBuilds(saved, real - seconds);
         if (summary) markCap(summary, saved);
         saved.lastSavedAt = Date.now();
         set({
@@ -507,7 +537,9 @@ export const useGame = create<Store>((set, get) => {
       const { game } = get();
       const seconds = elapsedSince(game, Date.now());
       if (seconds <= 30) return;
+      const real = Math.max(0, (Date.now() - game.lastSavedAt) / 1000);
       const summary = catchUp(game, seconds);
+      advanceBuilds(game, real - seconds);
       markCap(summary, game);
       game.lastSavedAt = Date.now();
       set({ offline: summary, rev: get().rev + 1 });

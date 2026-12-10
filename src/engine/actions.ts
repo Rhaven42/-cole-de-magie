@@ -1,5 +1,6 @@
 import { courseAvailable } from './zones';
 import { bump } from './goals';
+import { startBuild } from './construction';
 import { PROF_UPGRADE } from '../data/professors';
 import { profLevel } from './modifiers';
 import { propDef } from '../data/roomProps';
@@ -218,6 +219,7 @@ export function buyExam(state: GameState): boolean {
   st.seats = [st.seats[0]];
   state.stations.exam = st;
   state.stationOrder.push(st.id);
+  startBuild(state, st);
   return true;
 }
 
@@ -228,6 +230,7 @@ export function buyCourse(state: GameState, id: CourseId): boolean {
   // Les salles de cours se placent avant la Grande Salle.
   const hallIdx = state.stationOrder.indexOf('hall');
   state.stationOrder.splice(hallIdx, 0, st.id);
+  startBuild(state, st);
   return true;
 }
 
@@ -236,6 +239,7 @@ export function buyDorm(state: GameState): boolean {
   const st = makeServiceStation('dorm', dormCount(state));
   state.stations[st.id] = st;
   state.stationOrder.push(st.id);
+  startBuild(state, st);
   return true;
 }
 

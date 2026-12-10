@@ -33,6 +33,11 @@ import {
   dormCount,
   estimatedWait,
   isClosed,
+  isBuilding,
+  buildSeconds,
+  buildProgress,
+  buildRemaining,
+  finishBuildCost,
   seatTier,
   storageCap,
   type GameState,
@@ -368,6 +373,13 @@ function BuildSign({ id, game }: { id: string; game: GameState }) {
       </Text>
       <Text style={[styles.signPrice, affordable && { color: '#8BE08F' }]}>
         {cost !== null ? `${formatNumber(cost)} 💰` : 'Construire'}
+        {cost !== null
+          ? ` · 🏗️ ${formatDuration(
+              buildSeconds(
+                isCourse ? { kind: 'course', courseId: cid } : { kind: isExam ? 'exam' : 'dorm' },
+              ),
+            )}`
+          : ''}
       </Text>
       {isCourse ? (
         <Text style={styles.signYear}>
@@ -434,11 +446,32 @@ function SortingHat({ game }: { game: GameState }) {
   );
 }
 
+/** Chantier sur la carte : grue, temps restant et barre d'avancement (touchable via la salle). */
+function BuildSite({ st, game }: { st: Station; game: GameState }) {
+  const c = roomCenter(st.id);
+  const left = buildRemaining(game, st);
+  return (
+    <View pointerEvents="none" style={[styles.site, { left: c.x - 70, top: c.y - 74 }]}>
+      <Text style={styles.siteIcon}>🏗️</Text>
+      <View style={styles.sitePill}>
+        <Text style={styles.siteText}>🔨 {formatDuration(Math.ceil(left))}</Text>
+        <View style={styles.siteBar}>
+          <View
+            style={[styles.siteFill, { width: `${Math.round(buildProgress(game, st) * 100)}%` }]}
+          />
+        </View>
+        <Text style={styles.siteGem}>⚡ {finishBuildCost(left)} 💎</Text>
+      </View>
+    </View>
+  );
+}
+
 /** Marqueurs visuels des événements en cours (fumée, fantôme, étoiles, banquet). */
 function EventMarkers({ game }: { game: GameState }) {
   const marks: { key: string; id: string; icon: string; big?: boolean }[] = [];
   for (const st of Object.values(game.stations)) {
-    if (isClosed(game, st)) marks.push({ key: `x-${st.id}`, id: st.id, icon: '💨💥💨', big: true });
+    if (isClosed(game, st) && !isBuilding(game, st))
+      marks.push({ key: `x-${st.id}`, id: st.id, icon: '💨💥💨', big: true });
   }
   for (const e of game.events) {
     if (e.until <= game.time) continue;
@@ -760,6 +793,11 @@ export function SchoolScreen() {
             <EditorMarker />
             <SortingHat game={game} />
             <EventMarkers game={game} />
+            {game.stationOrder.map((id) =>
+              isBuilding(game, game.stations[id]) ? (
+                <BuildSite key={`b-${id}`} st={game.stations[id]} game={game} />
+              ) : null,
+            )}
             {game.stationOrder.map((id) => (
               <RoomLabel
                 key={id}
@@ -818,6 +856,30 @@ const styles = StyleSheet.create({
   viewport: { flex: 1, overflow: 'hidden' },
   // Propriété web (react-native-web) : désactive le défilement natif au doigt.
   noTouchScroll: { touchAction: 'none' } as object,
+  site: { position: 'absolute', width: 140, alignItems: 'center' },
+  siteIcon: { fontSize: 40, textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 4 },
+  sitePill: {
+    marginTop: -4,
+    backgroundColor: 'rgba(43,26,14,0.92)',
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#E0A526',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    alignItems: 'center',
+    minWidth: 96,
+  },
+  siteText: { color: '#FFF3D6', fontWeight: '900', fontSize: 12 },
+  siteBar: {
+    width: 80,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    overflow: 'hidden',
+    marginVertical: 3,
+  },
+  siteFill: { height: '100%', backgroundColor: '#E0A526' },
+  siteGem: { color: '#D9C8FF', fontWeight: '800', fontSize: 10 },
   zoneSign: {
     position: 'absolute',
     width: 160,

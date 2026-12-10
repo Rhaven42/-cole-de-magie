@@ -7,7 +7,7 @@ import {
   handleDonations,
 } from '../progression';
 import { careerCoinMult, courseReward, serviceTime } from '../modifiers';
-import { addStudent, quietGame, run } from './helpers';
+import { addStudent, quietGame, run, finishBuilds } from './helpers';
 import { tick } from '../tick';
 import type { GameEvent } from '../types';
 
@@ -47,6 +47,7 @@ describe('années, diplômes et métiers', () => {
     g.stations.reception.queue = [];
     g.coins = 1e9;
     expect(jest.requireActual('../actions').buyExam(g)).toBe(true);
+    finishBuilds(g);
     s.activity = { mode: 'free', since: 0 };
     const rep = g.reputation;
     tick(g);
@@ -129,6 +130,7 @@ describe('années, diplômes et métiers', () => {
     g.coins = 1e7;
     const { buyCourse } = jest.requireActual('../actions');
     buyCourse(g, 'charms');
+    finishBuilds(g);
     const { chooseCourse } = jest.requireActual('../tick');
     const s = addStudent(g, { passedBy: { potions: 3 } });
     const picks = Array.from({ length: 30 }, () => chooseCourse(g, s)?.id);

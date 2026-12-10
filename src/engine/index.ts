@@ -19,3 +19,4 @@ export * from './talents';
 export * from './tutorial';
 export * from './zones';
 export * from './dailyQuests';
+export * from './construction';
