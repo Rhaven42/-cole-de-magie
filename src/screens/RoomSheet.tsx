@@ -2,7 +2,8 @@ import { StaffSheet } from './StaffSheet';
 import { RoomTop } from './RoomTop';
 import { SeatCards } from './SeatCards';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SPRITES } from '../assets';
 import { COURSES, type CourseId } from '../data/courses';
 import { CONSTRUCTION } from '../data/construction';
 import { ECONOMY } from '../data/economy';
@@ -369,8 +370,15 @@ function ConstructionSheet({ st }: { st: Station }) {
           </Pressable>
         </View>
         <View style={{ gap: space.md, paddingBottom: space.xl }}>
-          <Text style={styles.buildIcon}>🧱🔨🪄</Text>
-          <Text style={styles.buildLeft}>Encore {formatDuration(Math.ceil(left))}</Text>
+          <Image
+            source={SPRITES.constructionSite.src}
+            style={styles.buildImg}
+            resizeMode="contain"
+          />
+          <View style={styles.buildLeftRow}>
+            <Image source={SPRITES.iconHourglass.src} style={styles.buildIc} />
+            <Text style={styles.buildLeft}>Encore {formatDuration(Math.ceil(left))}</Text>
+          </View>
           <View style={styles.buildBar}>
             <View
               style={[styles.buildFill, { width: `${Math.round(buildProgress(game, st) * 100)}%` }]}
@@ -409,7 +417,10 @@ function ConstructionSheet({ st }: { st: Station }) {
             onPress={() => store.finishBuild(st.id)}
             accessibilityRole="button"
           >
-            <Text style={styles.finishText}>⚡ Terminer maintenant · {cost} 💎</Text>
+            <View style={styles.buildLeftRow}>
+              <Image source={SPRITES.iconFinish.src} style={styles.finishIc} />
+              <Text style={styles.finishText}>Terminer maintenant · {cost} 💎</Text>
+            </View>
             {!can ? <Text style={styles.finishSub}>Il te manque {cost - game.gems} 💎</Text> : null}
           </Pressable>
         </View>
@@ -474,7 +485,7 @@ function BuildSheet({ id }: { id: string }) {
           </Body>
         )}
         <Body style={styles.hint}>
-          🏗️ Construction :{' '}
+          <Image source={SPRITES.iconBuild.src} style={styles.inlineIc} /> Construction :{' '}
           {formatDuration(
             buildSeconds(
               def
@@ -522,7 +533,11 @@ const styles = StyleSheet.create({
   },
   stepOn: { backgroundColor: '#7B4FD0', color: '#fff', fontWeight: '900', borderColor: '#7B4FD0' },
   priceNext: { color: '#6B4FA8', fontWeight: '700', fontSize: 12 },
-  buildIcon: { fontSize: 44, textAlign: 'center', marginTop: space.sm },
+  buildImg: { width: 170, height: 170, alignSelf: 'center', marginTop: -space.sm },
+  buildLeftRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  buildIc: { width: 28, height: 28 },
+  finishIc: { width: 26, height: 26 },
+  inlineIc: { width: 16, height: 16 },
   buildLeft: { fontSize: 22, fontWeight: '900', color: colors.ink, textAlign: 'center' },
   buildBar: {
     height: 14,

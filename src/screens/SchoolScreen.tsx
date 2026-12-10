@@ -451,17 +451,23 @@ function BuildSite({ st, game }: { st: Station; game: GameState }) {
   const c = roomCenter(st.id);
   const left = buildRemaining(game, st);
   return (
-    <View pointerEvents="none" style={[styles.site, { left: c.x - 70, top: c.y - 74 }]}>
-      <Text style={styles.siteIcon}>🏗️</Text>
+    <View pointerEvents="none" style={[styles.site, { left: c.x - 80, top: c.y - 175 }]}>
       <View style={styles.sitePill}>
-        <Text style={styles.siteText}>🔨 {formatDuration(Math.ceil(left))}</Text>
+        <View style={styles.siteRow}>
+          <Image source={SPRITES.iconHourglass.src} style={styles.siteIc} />
+          <Text style={styles.siteText}>{formatDuration(Math.ceil(left))}</Text>
+        </View>
         <View style={styles.siteBar}>
           <View
             style={[styles.siteFill, { width: `${Math.round(buildProgress(game, st) * 100)}%` }]}
           />
         </View>
-        <Text style={styles.siteGem}>⚡ {finishBuildCost(left)} 💎</Text>
+        <View style={styles.siteRow}>
+          <Image source={SPRITES.iconFinish.src} style={styles.siteIc} />
+          <Text style={styles.siteGem}>{finishBuildCost(left)} 💎</Text>
+        </View>
       </View>
+      <Image source={SPRITES.constructionSite.src} style={styles.siteImg} resizeMode="contain" />
     </View>
   );
 }
@@ -798,14 +804,16 @@ export function SchoolScreen() {
                 <BuildSite key={`b-${id}`} st={game.stations[id]} game={game} />
               ) : null,
             )}
-            {game.stationOrder.map((id) => (
-              <RoomLabel
-                key={id}
-                st={game.stations[id]}
-                managed={!!game.managers[id]}
-                meal={isMealBreak(game.time)}
-              />
-            ))}
+            {game.stationOrder.map((id) =>
+              isBuilding(game, game.stations[id]) ? null : (
+                <RoomLabel
+                  key={id}
+                  st={game.stations[id]}
+                  managed={!!game.managers[id]}
+                  meal={isMealBreak(game.time)}
+                />
+              ),
+            )}
             {game.stationOrder.map((id) => {
               const st = game.stations[id];
               return st.kind === 'course' && st.pending >= 1 ? (
@@ -856,10 +864,13 @@ const styles = StyleSheet.create({
   viewport: { flex: 1, overflow: 'hidden' },
   // Propriété web (react-native-web) : désactive le défilement natif au doigt.
   noTouchScroll: { touchAction: 'none' } as object,
-  site: { position: 'absolute', width: 140, alignItems: 'center' },
-  siteIcon: { fontSize: 40, textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 4 },
+  site: { position: 'absolute', width: 160, alignItems: 'center' },
+  siteImg: { width: 150, height: 150 },
+  siteRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  siteIc: { width: 16, height: 16 },
   sitePill: {
-    marginTop: -4,
+    marginBottom: -6,
+    zIndex: 1,
     backgroundColor: 'rgba(43,26,14,0.92)',
     borderRadius: 10,
     borderWidth: 2,
