@@ -337,6 +337,14 @@ export function RoomSheet() {
   );
 }
 
+/** « 5 min », « 1 h », « 1 h 30 ». */
+function stepLabel(sec: number): string {
+  const m = Math.round(sec / 60);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  return m % 60 ? `${h} h ${m % 60}` : `${h} h`;
+}
+
 /** Salle en chantier : avancement, temps restant, finir avec des 💎. */
 function ConstructionSheet({ st }: { st: Station }) {
   useTick();
@@ -373,13 +381,22 @@ function ConstructionSheet({ st }: { st: Station }) {
             à la fin du chantier, même si tu n’es pas là.
           </Body>
           <View style={styles.priceBox}>
-            <Text style={styles.priceTitle}>
-              💎 Finition : {CONSTRUCTION.gemsPerSlice} 💎 par tranche de{' '}
-              {CONSTRUCTION.sliceSeconds / 60} min restante
-            </Text>
-            {cost > CONSTRUCTION.gemsPerSlice ? (
+            <Text style={styles.priceTitle}>💎 Prix de la finition selon le temps restant</Text>
+            <View style={styles.steps}>
+              {CONSTRUCTION.priceSteps
+                .filter(([max], k, all) => k === 0 || all[k - 1][0] < (st.buildTotal ?? 0))
+                .map(([max, gems]) => (
+                  <Text
+                    key={max}
+                    style={[styles.step, finishBuildCost(left) === gems && styles.stepOn]}
+                  >
+                    ≤ {stepLabel(max)} : {gems} 💎
+                  </Text>
+                ))}
+            </View>
+            {nextPriceDrop(left) > 0 ? (
               <Text style={styles.priceNext}>
-                ⏬ Passe à {cost - CONSTRUCTION.gemsPerSlice} 💎 dans{' '}
+                ⏬ Passe à {finishBuildCost(left - nextPriceDrop(left))} 💎 dans{' '}
                 {formatDuration(Math.ceil(nextPriceDrop(left)))}
               </Text>
             ) : (
@@ -493,6 +510,17 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   priceTitle: { fontWeight: '800', color: '#4A2E85', fontSize: 13 },
+  steps: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginVertical: 2 },
+  step: {
+    fontSize: 11,
+    color: '#6B4FA8',
+    borderWidth: 1,
+    borderColor: '#B59CE8',
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  stepOn: { backgroundColor: '#7B4FD0', color: '#fff', fontWeight: '900', borderColor: '#7B4FD0' },
   priceNext: { color: '#6B4FA8', fontWeight: '700', fontSize: 12 },
   buildIcon: { fontSize: 44, textAlign: 'center', marginTop: space.sm },
   buildLeft: { fontSize: 22, fontWeight: '900', color: colors.ink, textAlign: 'center' },

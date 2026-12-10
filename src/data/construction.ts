@@ -13,7 +13,21 @@ export const CONSTRUCTION = {
   examSeconds: 180,
   /** Dortoirs supplémentaires (1er acheté, 2e, …). */
   dormSeconds: [30, 120, 600, 1800],
-  /** Prix pour finir : gemsPerSlice 💎 par tranche (entamée) de sliceSeconds restantes. */
-  sliceSeconds: 600,
-  gemsPerSlice: 1,
+  /**
+   * Prix pour finir tout de suite, selon le temps restant (paliers) :
+   * [temps restant max (s), 💎]. Au-delà du dernier palier, le dernier prix.
+   */
+  priceSteps: [
+    [5 * 60, 1],
+    [15 * 60, 5],
+    [30 * 60, 15],
+    [50 * 60, 50],
+    [60 * 60, 60],
+    [90 * 60, 80],
+    [2 * 3600, 100],
+    [3 * 3600, 130],
+    [4 * 3600, 160],
+    [6 * 3600, 220],
+    [8 * 3600, 280],
+  ] as [number, number][],
 };

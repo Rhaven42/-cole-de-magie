@@ -33,16 +33,18 @@ describe('chantiers des nouvelles salles', () => {
     expect(events.some((e) => e.type === 'built' && e.stationId === st.id)).toBe(true);
   });
 
-  it('prix en 💎 dégressif selon le temps restant', () => {
+  it('prix en 💎 par paliers selon le temps restant', () => {
     expect(finishBuildCost(0)).toBe(0);
     expect(finishBuildCost(5)).toBe(1);
-    expect(finishBuildCost(600)).toBe(1);
-    expect(finishBuildCost(601)).toBe(2);
-    expect(finishBuildCost(8 * 3600)).toBe(48);
-    expect(nextPriceDrop(601)).toBe(1);
-    expect(nextPriceDrop(900)).toBe(300);
-    expect(finishBuildCost(3600)).toBeGreaterThan(finishBuildCost(600));
-    expect(finishBuildCost(1200)).toBeGreaterThan(finishBuildCost(60));
+    expect(finishBuildCost(5 * 60)).toBe(1);
+    expect(finishBuildCost(10 * 60)).toBe(5);
+    expect(finishBuildCost(15 * 60)).toBe(5);
+    expect(finishBuildCost(25 * 60)).toBe(15);
+    expect(finishBuildCost(45 * 60)).toBe(50);
+    expect(finishBuildCost(8 * 3600)).toBe(280);
+    expect(finishBuildCost(20 * 3600)).toBe(280);
+    expect(nextPriceDrop(25 * 60)).toBe(10 * 60);
+    expect(nextPriceDrop(60)).toBe(0);
   });
 
   it('finir tout de suite avec des 💎', () => {
