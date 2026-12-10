@@ -1,7 +1,15 @@
 import { PROF_UPGRADE } from '../data/professors';
 import type { CourseId } from '../data/courses';
 import { propDef } from '../data/roomProps';
-import { CAREER_BONUS, CAREER_IDS, CAREERS, ENROLLMENT, RULES, YEARS } from '../data/progression';
+import {
+  CAREER_BONUS,
+  CAREER_IDS,
+  CAREERS,
+  ENROLLMENT,
+  FAVORITE,
+  RULES,
+  YEARS,
+} from '../data/progression';
 import { COURSES } from '../data/courses';
 import { ECONOMY, NEEDS, POPULATION } from '../data/economy';
 import { applyTime, comfortReduction } from '../data/formulas';
@@ -162,7 +170,7 @@ export function careerCoinMult(state: GameState, course: CourseId): number {
 
 export function courseReward(
   st: Station,
-  s: Pick<Student, 'house' | 'mood'> & { year?: number; star?: boolean },
+  s: Pick<Student, 'house' | 'mood'> & { year?: number; star?: boolean; id?: number },
   state?: GameState,
   seatIndex?: number,
 ): number {
@@ -183,6 +191,7 @@ export function courseReward(
   }
   if (s.house) r *= HOUSES[s.house].bonus.coinMult ?? 1;
   if (s.star) r *= STAR.coinMult;
+  if (state && s.id !== undefined && state.favorite === s.id) r *= FAVORITE.coinMult;
   if (s.mood < NEEDS.lowMood) r *= NEEDS.lowMoodCoinMult;
   return Math.max(1, Math.round(r));
 }

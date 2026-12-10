@@ -175,6 +175,8 @@ export interface GameState {
   achievements?: Partial<Record<string, number>>;
   /** Compteurs d'actions (événements attrapés, fruits cueillis…). */
   counters?: Partial<Record<string, number>>;
+  /** Élève préféré (id), choisi depuis sa fiche. */
+  favorite?: number | null;
   /** Quêtes du jour (tirées chaque jour réel). */
   dailyQuests?: import('./dailyQuests').DailyQuestsState;
   /** Fraction d'Éclat accumulée par les boutiques. */
@@ -228,6 +230,8 @@ export type GameEvent =
       relic: string | null;
       /** Variante de silhouette (tenue de métier). */
       variant?: number;
+      /** C'était l'élève préféré du joueur. */
+      favorite?: boolean;
     }
   | { type: 'event'; id: EventId; stationId?: string; value?: number }
   | { type: 'relic'; id: string };

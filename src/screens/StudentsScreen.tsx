@@ -18,7 +18,10 @@ function StudentRow({ s, open, onPress }: { s: Student; open: boolean; onPress: 
       <View style={styles.row}>
         <Chibi student={s} size={36} />
         <View style={{ flex: 1, marginLeft: space.sm }}>
-          <Text style={styles.name}>{s.name}</Text>
+          <Text style={styles.name}>
+            {useGame.getState().game.favorite === s.id ? '⭐ ' : ''}
+            {s.name}
+          </Text>
           <Text style={styles.sub}>
             {t('students.year', { n: s.year })} · {activityLabel(s)}
           </Text>
@@ -38,7 +41,11 @@ export function StudentsScreen() {
   useTick();
   const game = useGame((s) => s.game);
   const [open, setOpen] = useState<number | null>(null);
-  const list = Object.values(game.students).sort((a, b) => b.arrivedAt - a.arrivedAt);
+  const fav = game.favorite;
+  // L'élève préféré en tête de liste.
+  const list = Object.values(game.students).sort(
+    (a, b) => Number(b.id === fav) - Number(a.id === fav) || b.arrivedAt - a.arrivedAt,
+  );
   return (
     <FlatList
       style={styles.bg}

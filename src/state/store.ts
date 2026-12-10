@@ -13,6 +13,7 @@ import {
   claimGoal,
   claimDailyQuest,
   claimDailyBonus,
+  setFavorite,
   refreshDailyQuests,
   unlockZone,
   upgradeSpecialty,
@@ -119,6 +120,7 @@ interface Store {
   setQuestsOpen(v: boolean): void;
   claimDailyQuest(i: number): boolean;
   claimDailyBonus(): boolean;
+  setFavorite(id: number | null): boolean;
   collect(id: string): number;
   collectAll(): number;
   hireManager(id: string): boolean;
@@ -295,6 +297,20 @@ export const useGame = create<Store>((set, get) => {
         continue;
       } else if (e.type === 'graduated') {
         play('graduate');
+        if (e.favorite) {
+          burst('tier', { x: globalThis.innerWidth / 2, y: globalThis.innerHeight / 2 });
+          banner(`⭐ ${e.name} est diplômé·e !`, {
+            x: globalThis.innerWidth / 2,
+            y: globalThis.innerHeight / 2,
+          });
+          toasts.push({
+            key: keySeq++,
+            kind: 'event',
+            icon: '⭐',
+            title: `Ton élève préféré·e ${e.name} est diplômé·e ! Récompense doublée : +${e.coins} 💰`,
+            born: now,
+          });
+        }
         set((s) => ({
           parade: [
             ...s.parade.filter((p) => now - p.born < 60_000).slice(-5),
@@ -369,6 +385,15 @@ export const useGame = create<Store>((set, get) => {
     },
     claimDailyQuest: (i) => purchased(claimDailyQuest(get().game, i), 'chest'),
     claimDailyBonus: () => purchased(claimDailyBonus(get().game), 'chest'),
+    setFavorite: (id) => {
+      const ok = setFavorite(get().game, id);
+      if (ok && id !== null) {
+        play('sparkle');
+        burst('reward');
+      }
+      if (ok) set((s) => ({ rev: s.rev + 1 }));
+      return ok;
+    },
     collect: (id) => {
       const n = collect(get().game, id);
       if (n > 0) {

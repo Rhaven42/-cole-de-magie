@@ -3,6 +3,7 @@ import {
   CAREER_IDS,
   CAREERS,
   GRADES,
+  FAVORITE,
   GRADUATION,
   YEARS,
   type CareerId,
@@ -84,7 +85,9 @@ export function gradeOf(s: Student) {
 export function graduate(state: GameState, s: Student, events: GameEvent[]): void {
   const career = chooseCareer(s);
   const grade = gradeOf(s);
-  const coins = Math.round(GRADUATION.coins * grade.coinMult);
+  const fav = state.favorite === s.id;
+  const coins = Math.round(GRADUATION.coins * grade.coinMult * (fav ? FAVORITE.gradCoinMult : 1));
+  if (fav) state.favorite = null;
   state.coins += coins;
   state.totals.coinsEarned += coins;
   state.reputation += GRADUATION.reputation;
@@ -104,6 +107,7 @@ export function graduate(state: GameState, s: Student, events: GameEvent[]): voi
     coins,
     relic,
     variant: s.id % 2,
+    ...(fav ? { favorite: true } : {}),
   });
   delete state.students[s.id];
 }

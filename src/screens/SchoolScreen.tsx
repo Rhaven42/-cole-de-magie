@@ -744,6 +744,7 @@ export function SchoolScreen() {
                   clip={p.clip}
                   timer={p.timer}
                   mood={p.mood}
+                  favorite={game.favorite === s.id}
                   from={fresh ? gate : undefined}
                 />
               );

@@ -277,3 +277,10 @@ export function moveSeat(
   seat.pos = { x, y };
   return true;
 }
+
+/** Choisit (ou retire) l'élève préféré. */
+export function setFavorite(state: GameState, studentId: number | null): boolean {
+  if (studentId !== null && !state.students[studentId]) return false;
+  state.favorite = studentId;
+  return true;
+}

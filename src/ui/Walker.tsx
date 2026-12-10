@@ -6,6 +6,9 @@ import { TimerRing } from './TimerRing';
 import { iso, route, type Anchor } from './iso';
 
 const SIZE = 42;
+
+/** Dernière position connue de chaque élève sur la carte (pour « Voir sur la carte »). */
+export const WALKER_POS = new Map<number, { x: number; y: number }>();
 /** Vitesse de marche (px de carte par seconde). */
 const SPEED = 110;
 
@@ -28,7 +31,10 @@ export function Walker({
   clip = false,
   timer,
   mood,
+  favorite = false,
 }: {
+  /** Élève préféré : étoile au-dessus de la tête. */
+  favorite?: boolean;
   /** Émoji d'humeur (attente trop longue). */
   mood?: string;
   /** Minuteur (cours, guichet…) affiché au-dessus de la tête une fois installé. */
@@ -57,6 +63,13 @@ export function Walker({
   const [arrived, setArrived] = useState(!from);
   const last = useRef<Anchor>(init);
   const here = useRef(start);
+  useEffect(() => {
+    const id = student.id;
+    if (!WALKER_POS.has(id)) WALKER_POS.set(id, start);
+    return () => {
+      WALKER_POS.delete(id);
+    };
+  }, [student.id, start]);
   const key = `${anchor.room}|${anchor.g.x.toFixed(2)}|${anchor.g.y.toFixed(2)}`;
 
   const sitRef = useRef(sit);
@@ -114,6 +127,7 @@ export function Walker({
       current.start(({ finished }) => {
         if (!finished) return;
         here.current = p;
+        WALKER_POS.set(student.id, p);
         go(i + 1);
       });
     };
@@ -148,6 +162,11 @@ export function Walker({
     >
       <Animated.View style={[styles.shadow, { opacity: standing }]} />
       {student.star ? <View style={styles.aura} /> : null}
+      {favorite ? (
+        <View style={styles.fav}>
+          <Text style={styles.favText}>⭐</Text>
+        </View>
+      ) : null}
       <Animated.View
         style={{ transform: [{ translateY: bob }, { rotate: sway }, { scaleX: flipV }] }}
       >
@@ -201,6 +220,8 @@ export function Walker({
 }
 
 const styles = StyleSheet.create({
+  fav: { position: 'absolute', top: -4, left: -10 },
+  favText: { fontSize: 15, textShadowColor: '#7A4A12', textShadowRadius: 3 },
   wrap: { position: 'absolute', left: -SIZE / 2, top: -SIZE, width: SIZE, height: SIZE },
   shadow: {
     position: 'absolute',
