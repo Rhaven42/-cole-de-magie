@@ -27,8 +27,10 @@ import { TabBar, type Tab } from './src/ui/TabBar';
 import { Toasts } from './src/ui/Toasts';
 import { colors } from './src/ui/theme';
 import { initAudio } from './src/services/sound';
+import { initFx } from './src/services/fx';
 
 initAudio();
+initFx();
 
 function Game() {
   useGameLoop();

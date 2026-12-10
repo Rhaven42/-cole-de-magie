@@ -1,6 +1,7 @@
 import { GRADES } from '../data/progression';
 import * as Haptics from 'expo-haptics';
 import { play, type Sfx } from '../services/sound';
+import { banner, burst, coinsToCounter } from '../services/fx';
 import { create } from 'zustand';
 import {
   applyPurchase,
@@ -8,7 +9,6 @@ import {
   buyDorm,
   buyExam,
   upgradeProf,
-  upgradeSpeed,
   claimAd,
   claimGoal,
   claimDailyQuest,
@@ -34,8 +34,8 @@ import {
   elapsedSince,
   levelUp,
   addSeat,
-  upgradeSeat,
   upgradeSeatMany,
+  slowestSeat,
   seatTier,
   upgradeTrack,
   buyProp,
@@ -214,6 +214,11 @@ export const useGame = create<Store>((set, get) => {
   const purchased = (ok: boolean, sfx: Sfx = 'buy') => {
     play(ok ? sfx : 'nope');
     if (ok) {
+      if (sfx === 'levelUp') {
+        burst('level');
+        banner('Niveau supérieur !');
+      } else if (sfx === 'chest' || sfx === 'sparkle') burst('reward');
+      else if (sfx === 'buy') burst('buy');
       if (get().haptics)
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       set((s) => ({ rev: s.rev + 1 }));
@@ -369,6 +374,7 @@ export const useGame = create<Store>((set, get) => {
       if (n > 0) {
         tutorialCollected(get().game);
         play('coin');
+        coinsToCounter(t('currency.coins'), Math.min(8, 3 + Math.floor(Math.log10(n + 1))));
         if (get().haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         set((s) => ({
           floaters: [
@@ -384,6 +390,7 @@ export const useGame = create<Store>((set, get) => {
       const n = collectAll(get().game);
       if (n > 0) tutorialCollected(get().game);
       if (n > 0) play('coin');
+      if (n > 0) coinsToCounter(t('currency.coins'), 10);
       if (n > 0) set((s) => ({ rev: s.rev + 1 }));
       return n;
     },
@@ -505,6 +512,8 @@ export const useGame = create<Store>((set, get) => {
       const ok = purchased(upgradeSeatMany(get().game, id, seat, n) > 0);
       if (ok && st && seatTier(st.seats[seat].level) > before) {
         play('tier');
+        burst('tier');
+        banner('Poste évolué ! ⚡');
         set((s) => ({
           floaters: [
             ...s.floaters,
@@ -544,7 +553,12 @@ export const useGame = create<Store>((set, get) => {
     buyDorm: () => purchased(buyDorm(get().game)),
     buyExam: () => purchased(buyExam(get().game)),
     upgradeProf: (id) => purchased(upgradeProf(get().game, id)),
-    upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
+    upgradeSpeed: (id) => {
+      const st = get().game.stations[id];
+      if (!st || !st.seats.length) return purchased(false);
+      // Même chemin que les postes (palier, effets) : la place la plus lente.
+      return get().upgradeSeat(id, slowestSeat(st), 1);
+    },
     claimAd: () => purchased(claimAd(get().game), 'chest'),
     claimGoal: () => purchased(claimGoal(get().game), 'chest'),
     setTutorial: (step) => {
