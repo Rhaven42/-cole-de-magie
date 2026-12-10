@@ -45,11 +45,17 @@ export function buildProgress(state: GameState, st: Station): number {
   return 1 - buildRemaining(state, st) / st.buildTotal;
 }
 
-/** 💎 pour finir tout de suite : diminue avec le temps restant. */
+/** 💎 pour finir tout de suite : un prix par tranche de 10 min restante (tranche entamée = due). */
 export function finishBuildCost(remainingSec: number): number {
   if (remainingSec <= 0) return 0;
-  const min = remainingSec / 60;
-  return Math.max(1, Math.ceil(CONSTRUCTION.gemsPerMin * Math.pow(min, CONSTRUCTION.gemsExp)));
+  return Math.ceil(remainingSec / CONSTRUCTION.sliceSeconds) * CONSTRUCTION.gemsPerSlice;
+}
+
+/** Secondes avant la prochaine baisse du prix (0 si plus rien à payer). */
+export function nextPriceDrop(remainingSec: number): number {
+  if (remainingSec <= 0) return 0;
+  const slice = CONSTRUCTION.sliceSeconds;
+  return remainingSec - (Math.ceil(remainingSec / slice) - 1) * slice;
 }
 
 function done(state: GameState, st: Station, events: GameEvent[]): void {

@@ -4,6 +4,7 @@ import {
   buildRemaining,
   buildSeconds,
   finishBuildCost,
+  nextPriceDrop,
   finishBuildNow,
   isBuilding,
 } from '../construction';
@@ -35,8 +36,13 @@ describe('chantiers des nouvelles salles', () => {
   it('prix en 💎 dégressif selon le temps restant', () => {
     expect(finishBuildCost(0)).toBe(0);
     expect(finishBuildCost(5)).toBe(1);
+    expect(finishBuildCost(600)).toBe(1);
+    expect(finishBuildCost(601)).toBe(2);
+    expect(finishBuildCost(8 * 3600)).toBe(48);
+    expect(nextPriceDrop(601)).toBe(1);
+    expect(nextPriceDrop(900)).toBe(300);
     expect(finishBuildCost(3600)).toBeGreaterThan(finishBuildCost(600));
-    expect(finishBuildCost(600)).toBeGreaterThan(finishBuildCost(60));
+    expect(finishBuildCost(1200)).toBeGreaterThan(finishBuildCost(60));
   });
 
   it('finir tout de suite avec des 💎', () => {

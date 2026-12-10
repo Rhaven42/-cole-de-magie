@@ -13,7 +13,7 @@ export const CONSTRUCTION = {
   examSeconds: 180,
   /** Dortoirs supplémentaires (1er acheté, 2e, …). */
   dormSeconds: [30, 120, 600, 1800],
-  /** Prix pour finir : ceil(gemsPerMin × minutes^gemsExp), au moins 1. */
-  gemsPerMin: 1.2,
-  gemsExp: 0.6,
+  /** Prix pour finir : gemsPerSlice 💎 par tranche (entamée) de sliceSeconds restantes. */
+  sliceSeconds: 600,
+  gemsPerSlice: 1,
 };

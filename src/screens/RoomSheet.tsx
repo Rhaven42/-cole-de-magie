@@ -4,6 +4,7 @@ import { SeatCards } from './SeatCards';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { COURSES, type CourseId } from '../data/courses';
+import { CONSTRUCTION } from '../data/construction';
 import { ECONOMY } from '../data/economy';
 import { HOUSE_IDS, HOUSES } from '../data/houses';
 import { MANAGERS } from '../data/managers';
@@ -18,6 +19,7 @@ import {
   courseCost,
   dormCount,
   finishBuildCost,
+  nextPriceDrop,
   isBuilding,
   courseReward,
   dormCost,
@@ -368,9 +370,22 @@ function ConstructionSheet({ st }: { st: Station }) {
           </View>
           <Body style={styles.hint}>
             Les bâtisseurs montent les murs et installent le mobilier. La salle ouvrira toute seule
-            à la fin du chantier, même si tu n’es pas là. Plus il reste de temps, plus la finition
-            immédiate coûte de 💎.
+            à la fin du chantier, même si tu n’es pas là.
           </Body>
+          <View style={styles.priceBox}>
+            <Text style={styles.priceTitle}>
+              💎 Finition : {CONSTRUCTION.gemsPerSlice} 💎 par tranche de{' '}
+              {CONSTRUCTION.sliceSeconds / 60} min restante
+            </Text>
+            {cost > CONSTRUCTION.gemsPerSlice ? (
+              <Text style={styles.priceNext}>
+                ⏬ Passe à {cost - CONSTRUCTION.gemsPerSlice} 💎 dans{' '}
+                {formatDuration(Math.ceil(nextPriceDrop(left)))}
+              </Text>
+            ) : (
+              <Text style={styles.priceNext}>Prix minimum atteint</Text>
+            )}
+          </View>
           <Pressable
             style={[styles.finishBtn, !can && { backgroundColor: colors.disabled }]}
             disabled={!can}
@@ -469,6 +484,16 @@ function BuildSheet({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
+  priceBox: {
+    backgroundColor: '#EFE4FF',
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: '#B59CE8',
+    padding: space.sm,
+    gap: 2,
+  },
+  priceTitle: { fontWeight: '800', color: '#4A2E85', fontSize: 13 },
+  priceNext: { color: '#6B4FA8', fontWeight: '700', fontSize: 12 },
   buildIcon: { fontSize: 44, textAlign: 'center', marginTop: space.sm },
   buildLeft: { fontSize: 22, fontWeight: '900', color: colors.ink, textAlign: 'center' },
   buildBar: {
