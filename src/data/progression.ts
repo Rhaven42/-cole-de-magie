@@ -47,7 +47,7 @@ export const ENROLLMENT = { fee: 6, feePerLevel: 0.1, arrivalPerLevel: 0.12 };
 
 export const GRADUATION = {
   coins: 600,
-  reputation: 3,
+  reputation: 1,
   /** Probabilité de recevoir une relique. */
   relicChance: 0.3,
 };

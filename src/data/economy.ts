@@ -41,6 +41,8 @@ export const POPULATION = {
   baseCap: 4,
   perBed: 2,
   perCourseSeat: 0.5,
+  /** Logements apportés par chaque zone ouverte (index = n° de zone). */
+  zoneHousing: [0, 0, 60, 150] as number[],
   /** Patience à la file de l'Accueil (s). */
   receptionPatience: 45,
   /** Au Salon des Destinées, au-delà de cette attente l'humeur baisse (s). */

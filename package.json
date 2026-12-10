@@ -42,6 +42,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "simulate": "tsx scripts/simulate.ts",
+    "playthrough": "tsx scripts/playthrough.ts",
     "assets": "python3 scripts/build-asset-index.py"
   },
   "private": true

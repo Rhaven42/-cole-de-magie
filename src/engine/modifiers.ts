@@ -200,8 +200,15 @@ export function populationCap(state: GameState): number {
     if (st.kind === 'dorm') beds += st.seats.length;
     if (st.kind === 'course') courseSeats += st.seats.length;
   }
+  const housing = (state.zones?.unlocked ?? []).reduce(
+    (a, z) => a + (POPULATION.zoneHousing[z] ?? 0),
+    0,
+  );
   return Math.floor(
-    POPULATION.baseCap + beds * POPULATION.perBed + courseSeats * POPULATION.perCourseSeat,
+    POPULATION.baseCap +
+      beds * POPULATION.perBed +
+      courseSeats * POPULATION.perCourseSeat +
+      housing,
   );
 }
 
