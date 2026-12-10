@@ -161,6 +161,8 @@ export const fr = {
   'settings.cancel': 'Annuler',
   'settings.version': 'Version {v} — sauvegarde v{s}',
   'settings.haptics': 'Vibrations',
+  'settings.sfx': 'Effets sonores',
+  'settings.music': 'Musique',
 
   'offline.title': 'Pendant votre absence…',
   'offline.duration': 'Vous êtes parti·e {time}.',

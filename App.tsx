@@ -26,6 +26,9 @@ import { CupCeremony } from './src/ui/CupViews';
 import { TabBar, type Tab } from './src/ui/TabBar';
 import { Toasts } from './src/ui/Toasts';
 import { colors } from './src/ui/theme';
+import { initAudio } from './src/services/sound';
+
+initAudio();
 
 function Game() {
   useGameLoop();

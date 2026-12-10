@@ -5,18 +5,32 @@ import { t } from '../i18n';
 import { Chip, Title } from '../ui/kit';
 import { colors, radius, space, TOUCH } from '../ui/theme';
 import { useGame } from '../state/store';
+import { audioPrefs, setAudioPrefs } from '../services/sound';
 
 export function SettingsScreen() {
   const speed = useGame((s) => s.speed);
   const haptics = useGame((s) => s.haptics);
   const store = useGame.getState();
   const [confirm, setConfirm] = useState(false);
+  const [audio, setAudio] = useState(audioPrefs);
+  const setA = (p: Partial<ReturnType<typeof audioPrefs>>) => {
+    setAudioPrefs(p);
+    setAudio(audioPrefs());
+  };
   return (
     <ScrollView style={styles.bg} contentContainerStyle={{ padding: space.lg, gap: space.md }}>
       <Title>{t('tab.settings')}</Title>
       <View style={styles.row}>
         <Text style={styles.label}>{t('settings.haptics')}</Text>
         <Switch value={haptics} onValueChange={store.setHaptics} />
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>🔊 {t('settings.sfx')}</Text>
+        <Switch value={audio.sfx} onValueChange={(v) => setA({ sfx: v })} />
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>🎵 {t('settings.music')}</Text>
+        <Switch value={audio.music} onValueChange={(v) => setA({ music: v })} />
       </View>
       <Text style={styles.label}>{t('settings.speed')}</Text>
       <View style={{ flexDirection: 'row', gap: space.sm }}>

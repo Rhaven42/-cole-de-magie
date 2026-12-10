@@ -1,5 +1,6 @@
 import { GRADES } from '../data/progression';
 import * as Haptics from 'expo-haptics';
+import { play, type Sfx } from '../services/sound';
 import { create } from 'zustand';
 import {
   applyPurchase,
@@ -210,7 +211,8 @@ const FLOATER_MS = 1200;
 const TOAST_MS = 3500;
 
 export const useGame = create<Store>((set, get) => {
-  const purchased = (ok: boolean) => {
+  const purchased = (ok: boolean, sfx: Sfx = 'buy') => {
+    play(ok ? sfx : 'nope');
     if (ok) {
       if (get().haptics)
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -272,6 +274,7 @@ export const useGame = create<Store>((set, get) => {
       } else if (e.type === 'inspection') {
         set({ inspection: e.report });
       } else if (e.type === 'star') {
+        play('sparkle');
         toasts.push({
           key: keySeq++,
           kind: 'event',
@@ -280,11 +283,13 @@ export const useGame = create<Store>((set, get) => {
           born: now,
         });
       } else if (e.type === 'cupWon') {
+        play('chest');
         if (e.points) set({ cupCeremony: { house: e.house, coins: e.coins, points: e.points } });
       } else if (e.type === 'yearUp') {
         // Passage d'année : plus d'annonce (trop fréquent).
         continue;
       } else if (e.type === 'graduated') {
+        play('graduate');
         set((s) => ({
           parade: [
             ...s.parade.filter((p) => now - p.born < 60_000).slice(-5),
@@ -323,6 +328,7 @@ export const useGame = create<Store>((set, get) => {
           });
         }
       } else if (e.type === 'relic') {
+        play('sparkle');
         toasts.push({
           key: keySeq++,
           kind: 'relic',
@@ -356,12 +362,13 @@ export const useGame = create<Store>((set, get) => {
       refreshDailyQuests(get().game, Date.now());
       set((s) => ({ questsOpen: v, rev: s.rev + 1 }));
     },
-    claimDailyQuest: (i) => purchased(claimDailyQuest(get().game, i)),
-    claimDailyBonus: () => purchased(claimDailyBonus(get().game)),
+    claimDailyQuest: (i) => purchased(claimDailyQuest(get().game, i), 'chest'),
+    claimDailyBonus: () => purchased(claimDailyBonus(get().game), 'chest'),
     collect: (id) => {
       const n = collect(get().game, id);
       if (n > 0) {
         tutorialCollected(get().game);
+        play('coin');
         if (get().haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         set((s) => ({
           floaters: [
@@ -376,6 +383,7 @@ export const useGame = create<Store>((set, get) => {
     collectAll: () => {
       const n = collectAll(get().game);
       if (n > 0) tutorialCollected(get().game);
+      if (n > 0) play('coin');
       if (n > 0) set((s) => ({ rev: s.rev + 1 }));
       return n;
     },
@@ -390,7 +398,7 @@ export const useGame = create<Store>((set, get) => {
       const ok = claimDaily(get().game, dayNumber(Date.now()), events);
       handleEvents(events);
       set({ dailyAvailable: false });
-      return purchased(ok);
+      return purchased(ok, 'chest');
     },
     prestige: () => {
       const next = prestige(get().game, Date.now() & 0x7fffffff, Date.now());
@@ -489,13 +497,14 @@ export const useGame = create<Store>((set, get) => {
     },
 
     buy: (p) => purchased(applyPurchase(get().game, p)),
-    levelUp: (id) => purchased(levelUp(get().game, id)),
+    levelUp: (id) => purchased(levelUp(get().game, id), 'levelUp'),
     addSeat: (id) => purchased(addSeat(get().game, id)),
     upgradeSeat: (id, seat, n = 1) => {
       const st = get().game.stations[id];
       const before = st ? seatTier(st.seats[seat]?.level ?? 1) : 0;
       const ok = purchased(upgradeSeatMany(get().game, id, seat, n) > 0);
       if (ok && st && seatTier(st.seats[seat].level) > before) {
+        play('tier');
         set((s) => ({
           floaters: [
             ...s.floaters,
@@ -536,8 +545,8 @@ export const useGame = create<Store>((set, get) => {
     buyExam: () => purchased(buyExam(get().game)),
     upgradeProf: (id) => purchased(upgradeProf(get().game, id)),
     upgradeSpeed: (id) => purchased(upgradeSpeed(get().game, id)),
-    claimAd: () => purchased(claimAd(get().game)),
-    claimGoal: () => purchased(claimGoal(get().game)),
+    claimAd: () => purchased(claimAd(get().game), 'chest'),
+    claimGoal: () => purchased(claimGoal(get().game), 'chest'),
     setTutorial: (step) => {
       const g = get().game;
       g.tutorial = step;
@@ -552,7 +561,7 @@ export const useGame = create<Store>((set, get) => {
     upgradeAnnex: (id) => purchased(upgradeAnnex(get().game, id)),
     annexOpen: null,
     openAnnex: (id) => set({ annexOpen: id }),
-    claimProfQuest: (id) => purchased(claimProfQuest(get().game, id)),
+    claimProfQuest: (id) => purchased(claimProfQuest(get().game, id), 'chest'),
     inspection: null,
     setInspection: (r) => set({ inspection: r }),
     catchSurprise: () => {
@@ -572,11 +581,11 @@ export const useGame = create<Store>((set, get) => {
             },
           ],
         }));
-      return purchased(n > 0);
+      return purchased(n > 0, 'pop');
     },
-    claimAchievement: (id) => purchased(claimAchievement(get().game, id)),
-    harvestTree: (withAd) => purchased(harvestTree(get().game, Date.now(), withAd)),
-    buyGemItem: (id) => purchased(buyGemItem(get().game, id)),
+    claimAchievement: (id) => purchased(claimAchievement(get().game, id), 'chest'),
+    harvestTree: (withAd) => purchased(harvestTree(get().game, Date.now(), withAd), 'sparkle'),
+    buyGemItem: (id) => purchased(buyGemItem(get().game, id), 'chest'),
     panel: null,
     clock: Date.now(),
     openPanel: (p) => set({ panel: p }),
