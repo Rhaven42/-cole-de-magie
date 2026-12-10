@@ -10,6 +10,7 @@ import {
 import { COURSE_IDS, type CourseId } from '../data/courses';
 import { POPULATION } from '../data/economy';
 import { grantRelic } from './meta';
+import { bumpKey } from './goals';
 import { random } from './rng';
 import type { GameEvent, GameState, Student } from './types';
 
@@ -88,6 +89,7 @@ export function graduate(state: GameState, s: Student, events: GameEvent[]): voi
   state.totals.coinsEarned += coins;
   state.reputation += GRADUATION.reputation;
   state.totals.graduated++;
+  if (s.house) bumpKey(state, `grad_${s.house}`);
   state.meta.lifetimeGraduates++;
   state.careers[career] = (state.careers[career] ?? 0) + 1;
   state.alumni.unshift({ name: s.name, house: s.house, career, at: state.time, variant: s.id % 2 });

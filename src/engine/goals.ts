@@ -3,10 +3,21 @@ import type { GameState } from './types';
 
 /** Compteurs d'actions (événements attrapés, fruits cueillis…). */
 export type Counter =
-  'treeHarvests' | 'eventsCaught' | 'starStudents' | 'inspectionsTop' | 'profQuests';
+  | 'treeHarvests'
+  | 'eventsCaught'
+  | 'starStudents'
+  | 'inspectionsTop'
+  | 'profQuests'
+  | 'seatUpgrades'
+  | 'levelUps';
 
 export function bump(state: GameState, c: Counter, n = 1): void {
   state.counters = { ...state.counters, [c]: (state.counters?.[c] ?? 0) + n };
+}
+
+/** Compteur libre (par Maison, par matière…). */
+export function bumpKey(state: GameState, key: string, n = 1): void {
+  state.counters = { ...state.counters, [key]: (state.counters?.[key] ?? 0) + n };
 }
 
 export function metric(state: GameState, m: Metric): number {

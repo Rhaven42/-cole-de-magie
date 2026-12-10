@@ -21,7 +21,7 @@ import {
 } from './modifiers';
 import { clubPatienceMult } from './zones';
 import { pick, random, randInt, weightedIndex } from './rng';
-import { bump } from './goals';
+import { bump, bumpKey } from './goals';
 import { updateSurprise } from './surprises';
 import { runInspection } from './quests';
 import { payShops, wingBonus } from './annexes';
@@ -339,6 +339,7 @@ function complete(
         state.totals.coursesPassed++;
         s.coursesPassed++;
         s.passedBy[st.courseId!] = (s.passedBy[st.courseId!] ?? 0) + 1;
+        bumpKey(state, `course_${st.courseId}`);
         state.reputation += POPULATION.repOnCourse;
         if (s.house) state.cup.points[s.house] += HOUSE_CUP.pointsPerCourse;
         events.push({ type: 'coins', stationId: st.id, amount: stored, studentId: s.id });

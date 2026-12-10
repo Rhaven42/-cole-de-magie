@@ -175,6 +175,8 @@ export interface GameState {
   achievements?: Partial<Record<string, number>>;
   /** Compteurs d'actions (événements attrapés, fruits cueillis…). */
   counters?: Partial<Record<string, number>>;
+  /** Quêtes du jour (tirées chaque jour réel). */
+  dailyQuests?: import('./dailyQuests').DailyQuestsState;
   /** Fraction d'Éclat accumulée par les boutiques. */
   shopAcc?: number;
   /** Annexes construites (id → niveau). */

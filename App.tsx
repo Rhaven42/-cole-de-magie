@@ -9,6 +9,7 @@ import { SchoolScreen } from './src/screens/SchoolScreen';
 import { MoreScreen } from './src/screens/MoreScreen';
 import { StudentSheet } from './src/screens/StudentSheet';
 import { DailyModal } from './src/ui/DailyModal';
+import { DailyQuestsModal } from './src/ui/DailyQuests';
 import { ShopScreen } from './src/screens/ShopScreen';
 import { StudentsScreen } from './src/screens/StudentsScreen';
 import { useGame } from './src/state/store';
@@ -55,6 +56,7 @@ function Game() {
       <RoomSheet />
       <StudentSheet />
       <DailyModal />
+      <DailyQuestsModal />
       <OfflineModal />
       <TreePanel />
       <ZonesPanel />

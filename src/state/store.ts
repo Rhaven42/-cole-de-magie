@@ -10,6 +10,9 @@ import {
   upgradeSpeed,
   claimAd,
   claimGoal,
+  claimDailyQuest,
+  claimDailyBonus,
+  refreshDailyQuests,
   unlockZone,
   upgradeSpecialty,
   upgradeClub,
@@ -111,6 +114,10 @@ interface Store {
   /** Cadeau du jour disponible (calculé hors rendu). */
   dailyAvailable: boolean;
   setDailyOpen(v: boolean): void;
+  questsOpen: boolean;
+  setQuestsOpen(v: boolean): void;
+  claimDailyQuest(i: number): boolean;
+  claimDailyBonus(): boolean;
   collect(id: string): number;
   collectAll(): number;
   hireManager(id: string): boolean;
@@ -344,6 +351,13 @@ export const useGame = create<Store>((set, get) => {
     dailyOpen: false,
     dailyAvailable: false,
     setDailyOpen: (v) => set({ dailyOpen: v }),
+    questsOpen: false,
+    setQuestsOpen: (v) => {
+      refreshDailyQuests(get().game, Date.now());
+      set((s) => ({ questsOpen: v, rev: s.rev + 1 }));
+    },
+    claimDailyQuest: (i) => purchased(claimDailyQuest(get().game, i)),
+    claimDailyBonus: () => purchased(claimDailyBonus(get().game)),
     collect: (id) => {
       const n = collect(get().game, id);
       if (n > 0) {
@@ -408,6 +422,7 @@ export const useGame = create<Store>((set, get) => {
         set({ ready: true });
       }
       const g = get().game;
+      refreshDailyQuests(g, Date.now());
       // Pendant le tutoriel, le cadeau attend (l'icône 🎁 reste visible).
       if (canClaimDaily(g, dayNumber(Date.now())))
         set({ dailyOpen: (g.tutorial ?? TUTORIAL_DONE) >= TUTORIAL_DONE, dailyAvailable: true });
@@ -432,6 +447,7 @@ export const useGame = create<Store>((set, get) => {
           history: [...history, { at: now, total, byStation }].slice(-13),
           dailyAvailable: canClaimDaily(game, dayNumber(now)),
         });
+        refreshDailyQuests(game, now);
       }
       const f = floaters.filter((x) => now - x.born < FLOATER_MS);
       const tt = toasts.filter((x) => now - x.born < TOAST_MS);

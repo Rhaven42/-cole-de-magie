@@ -1,4 +1,5 @@
 import { courseAvailable } from './zones';
+import { bump } from './goals';
 import { PROF_UPGRADE } from '../data/professors';
 import { profLevel } from './modifiers';
 import { propDef } from '../data/roomProps';
@@ -96,6 +97,7 @@ export function levelUp(state: GameState, stationId: string): boolean {
   if (!st || !pay(state, levelUpCost(st))) return false;
   // Le niveau améliore la salle (durée, gains) ; les places s'achètent à part.
   st.level++;
+  bump(state, 'levelUps');
   return true;
 }
 
@@ -111,6 +113,7 @@ export function upgradeSeat(state: GameState, stationId: string, seatIndex: numb
   const st = state.stations[stationId];
   if (!st || !pay(state, seatUpgradeCost(st, seatIndex))) return false;
   st.seats[seatIndex].level++;
+  bump(state, 'seatUpgrades');
   return true;
 }
 

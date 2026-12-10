@@ -74,6 +74,7 @@ import { GraduateParade } from '../ui/GraduateParade';
 import { ANNEXES } from '../data/annexes';
 import { SurpriseBubble, surprisePoint } from '../ui/SurpriseBubble';
 import { GoalBanner } from '../ui/GoalBanner';
+import { DailyQuestsButton } from '../ui/DailyQuests';
 import { Tutorial } from '../ui/Tutorial';
 import {
   DecorEditorBar,
@@ -805,6 +806,7 @@ export function SchoolScreen() {
       </Pressable>
       {editing ? null : <AdOffer />}
       {editing ? null : <GoalBanner />}
+      {editing ? null : <DailyQuestsButton />}
       {editing ? null : <Tutorial />}
       <DecorEditorBar />
     </View>
