@@ -84,6 +84,8 @@ export interface RoomSnapshot {
   seatTiers: number[];
   /** Mobilier spécial débloqué. */
   props: string[];
+  /** Salle en chantier : murs et sol seulement, le mobilier arrive à l'ouverture. */
+  building?: boolean;
 }
 
 /** Tapis des salles de cours (teintes sourdes, une par matière). */
@@ -2010,7 +2012,7 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
       />
       {r.courseId === 'astronomy' ? <StarryFloor ox={o.x} oy={o.y} w={RW} h={RH} /> : null}
       {r.kind === 'hall' ? <HallRugs ox={o.x} oy={o.y} /> : null}
-      {(isCourse && r.courseId !== 'astronomy') || r.kind === 'exam' ? (
+      {!r.building && ((isCourse && r.courseId !== 'astronomy') || r.kind === 'exam') ? (
         <G>
           <Polygon
             points={floorPoly(o.x + 2.1 * R, o.y + 0.9 * R, RW - 3.4 * R, RH - 2.1 * R)}
@@ -2046,7 +2048,7 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
       {guests.map((gst) => (
         <SortingDais key={`dais-${gst.id}`} id={gst.id} />
       ))}
-      {r.kind === 'dorm' ? (
+      {r.kind === 'dorm' && !r.building ? (
         <Polygon
           points={floorPoly(o.x + 2.6 * R, o.y + 2.6 * R, 2.8 * R, 2.8 * R)}
           fill="#7A2E34"
@@ -2056,8 +2058,8 @@ function Room({ r, env, guests = [] }: { r: RoomSnapshot; env: EnvDef; guests?: 
       {r.kind === 'reception' ? <BackDoorway ox={o.x} oy={o.y} /> : null}
       <WallShadow id={`${r.id}-shx`} axis="x" ox={o.x} oy={o.y} len={RW} />
       <WallShadow id={`${r.id}-shy`} axis="y" ox={o.x} oy={o.y} len={RH} />
-      {wall}
-      {objects.map((x) => x.el)}
+      {r.building ? null : wall}
+      {r.building ? null : objects.map((x) => x.el)}
       {r.courseId === 'potions' ? (
         <DimRoom ox={o.x} oy={o.y} w={RW} h={RH} seats={r.seats} />
       ) : null}

@@ -248,6 +248,7 @@ function snapshot(game: GameState) {
       seats: seatsOf(s),
       seatTiers: s.seats.map((x) => seatTier(x.level)),
       props: s.props ?? [],
+      ...(isBuilding(game, s) ? { building: true } : {}),
     };
   });
   const plots: { id: string; available: boolean }[] = [];
@@ -753,7 +754,12 @@ export function SchoolScreen() {
                 <BuildSign key={p.id} id={p.id} game={game} />
               ))}
             {game.stationOrder
-              .filter((id) => game.stations[id].kind === 'course' && !!PLOTS[id])
+              .filter(
+                (id) =>
+                  game.stations[id].kind === 'course' &&
+                  !!PLOTS[id] &&
+                  !isBuilding(game, game.stations[id]),
+              )
               .map((id) => {
                 const st = game.stations[id];
                 return (
